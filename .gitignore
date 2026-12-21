@@ -35,8 +35,8 @@ backend/.env
 backend/.env.*
 diagnosis/.env
 diagnosis/.env.*
-detection/.env
-detection/.env.*
+# Old server food detection, replaced by the model that runs in the browser (frontend/src/lib/food-detector.js)
+detection/
 intelligence/.env
 intelligence/.env.*
 

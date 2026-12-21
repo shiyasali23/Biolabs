@@ -27,7 +27,6 @@ ALLOWED_HOSTS = [
     '[::1]',
     'frontend',
     'diagnosis',
-    'detection',
     'testserver',
     'biolabsltd.com',
     'www.biolabsltd.com',
@@ -40,8 +39,6 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",  # Local development frontend
     "http://diagnosis:8001",  # diagnosis service in Docker
     "http://localhost:8001",  # Local development diagnosis
-    "http://detection:8002",  # detection service in Docker
-    "http://localhost:8002",  # Local development detection
     "https://biolabsltd.com",  # Production frontend (SSL)
     "https://www.biolabsltd.com",  # Production frontend (SSL)
 ]

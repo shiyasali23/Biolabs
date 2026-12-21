@@ -42,17 +42,6 @@ services:
     networks:
       - app-network
 
-  detection:
-    build:
-      context: ./detection
-      dockerfile: Dockerfile
-    container_name: detection
-    restart: unless-stopped
-    environment:
-      BACKEND_API_URL: "http://backend:8000/backend"
-    networks:
-      - app-network
-
   frontend:
     build:
       context: ./frontend
@@ -111,7 +100,6 @@ services:
       - backend
       - biofold-frontend
       - diagnosis
-      - detection
 
 networks:
   app-network:

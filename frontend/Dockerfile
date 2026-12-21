@@ -24,4 +24,5 @@ COPY --from=builder /app ./
 RUN chown -R node:node /app
 USER node
 EXPOSE 3000
-CMD ["npm", "start"]
+# Started without npm, which would stay in memory next to the server
+CMD ["node_modules/.bin/next", "start"]

@@ -21,7 +21,7 @@ export const verdict = score => score === null || score === undefined ? null : s
 export const SURE = 0.55, SHOW = 0.35;
 // Words the model often gets wrong on shop shelves (apricot, cabbage, almond, pumpkin seed, lemon, measured on test videos) must be extra sure.
 const STRICT = new Set([14, 26, 61, 69, 139]);
-export const isSure = item => item.conf >= (STRICT.has(item.cls) ? 0.75 : SURE);
+export const isSure = (item, sure = SURE) => item.conf >= (STRICT.has(item.cls) ? 0.75 : sure);
 
 export const TONE = { good: "#2fd3a8", fair: "#ffc34d", poor: "#ff7a85", none: "#e4e9ec" };
 

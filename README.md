@@ -41,17 +41,15 @@ flowchart TD
     NG -->|/| FE[Next.js 15 · Patient app]
     NG -->|/backend/| BE[Django REST API]
     NG -->|/diagnosis/| DX[FastAPI · Diagnosis ML]
-    NG -->|/detection/| DT[FastAPI · Detection CV]
     NG -->|/intelligence/| AI[FastAPI · RAG Chatbot]
     BE --> PG[(PostgreSQL)]
     DX -->|POST every prediction| BE
-    DT -->|POST every prediction| BE
     AI --> CH[(ChromaDB · 199,805 Q&A)]
     AI -.->|models auto-fetched on startup| S3[(AWS S3)]
     AI --> LL{{QLoRA Llama-3.2-1B + BGE-small}}
 ```
 
-Microservices behind one Nginx gateway; only `80/443` are public. The **diagnosis** and **detection** services POST every prediction back to Django, so all results are stored centrally in PostgreSQL. The **intelligence** service auto-fetches its fine-tuned model + embeddings from S3 on startup.
+Microservices behind one Nginx gateway; only `80/443` are public. The **diagnosis** service and the in-browser **food detection** POST every prediction back to Django, so all results are stored centrally in PostgreSQL. The **intelligence** service auto-fetches its fine-tuned model + embeddings from S3 on startup.
 
 ## ✨ What it does
 
@@ -70,7 +68,7 @@ Microservices behind one Nginx gateway; only `80/443` are public. The **diagnosi
 | **Symptom → disease** | SVM | 4,920 records · 131 symptoms + gender → 41 diseases | **100%** precision / recall / F1 (held-out) |
 | **Diabetes risk** | 5-algorithm **soft-voting ensemble** · Optuna-tuned · SMOTE-balanced · SHAP-explained | 1,000 records | **97.99%** test accuracy |
 | **Liver condition** | 5-algorithm **soft-voting ensemble** · Optuna · SMOTE · SHAP | UCI Hepatitis-C → 4 classes (Healthy / Hepatitis / Fibrosis / Cirrhosis) | **98.31%** test accuracy |
-| **Food detection** | TensorFlow **SSD-MobileNet V2 (COCO)** | user image → labels | matched to recommendations |
+| **Food detection** | **YOLOE-26n** (ONNX Runtime Web), runs in the browser | camera or photo → about 150 foods | matched to recommendations |
 | **Health assistant** | **QLoRA fine-tuned Llama-3.2-1B** + fine-tuned **BGE-small** RAG over ChromaDB | 199,805 Q&A | personalized with user biometrics/records |
 
 All classical models are **tracked and versioned in MLflow** and packaged into their service images.
@@ -103,7 +101,6 @@ Biolabs/
 ├── frontend/       Next.js 15 patient app
 ├── backend/        Django REST core — apps: webapp, adminpanel, diagnosis, mlmodel
 ├── diagnosis/      FastAPI — symptom SVM + diabetes & liver ensembles
-├── detection/      FastAPI — TensorFlow SSD-MobileNet V2
 ├── intelligence/   FastAPI — RAG chatbot (Llama-3.2-1B + BGE + ChromaDB)
 ├── nginx/          TLS gateway + reverse-proxy configs
 ├── docker-compose.prod.yml
@@ -118,7 +115,6 @@ All services sit behind the gateway and share a `{ "data": { ... } }` request en
 |---|---|---|
 | `/backend/…` | Django | auth, users, biometrics, food scores, records |
 | `/diagnosis/…` | FastAPI | symptom / diabetes / liver inference |
-| `/detection/…` | FastAPI | image food detection |
 | `/intelligence/inference` | FastAPI | personalized RAG chat |
 
 ## 🚀 Run it locally

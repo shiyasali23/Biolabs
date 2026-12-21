@@ -33,18 +33,6 @@ services:
     networks:
       - app-network
   
-  # detection service for Fast API
-  detection:
-    build:
-      context: ./detection
-      dockerfile: Dockerfile
-    container_name: detection
-    ports:
-      - "8002:8002"
-    networks:
-      - app-network
-  
-
   # Frontend service for Next.js
   frontend:
     build:
