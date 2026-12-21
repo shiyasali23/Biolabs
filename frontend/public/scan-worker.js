@@ -2,7 +2,9 @@
    Loads the food model once (kept in the browser's Cache Storage), then finds foods in camera frames.
    Runs on WebGPU when the device has it, otherwise on WebAssembly. Nothing leaves the device. */
 const ORT_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
-importScripts(ORT_BASE + "ort.webgpu.min.js");
+// iPhone and iPad browsers (all WebKit) crash on WebGPU here, so they get the smaller WASM only build.
+const APPLE_WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Chromium|Edg\//.test(navigator.userAgent);
+importScripts(ORT_BASE + (APPLE_WEBKIT ? "ort.wasm.min.js" : "ort.webgpu.min.js"));
 
 const SIZE = 640, ANCHORS = 8400, MASK_DIMS = 32, PROTO = 160;
 const MIN_CONF = 0.3, MAX_RESULTS = 40, MAX_MASKS = 8;
@@ -42,7 +44,7 @@ async function init({ url, cacheName, classCount, backend: wanted }) {
   ort.env.wasm.wasmPaths = ORT_BASE;
   ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
   const create = executionProvider => ort.InferenceSession.create(model, { executionProviders: [executionProvider], graphOptimizationLevel: "all" });
-  if (self.navigator.gpu && wanted !== "wasm") {
+  if (self.navigator.gpu && !APPLE_WEBKIT && wanted !== "wasm") {
     try { session = await create("webgpu"); backend = "webgpu"; } catch { session = null; }
   }
   if (!session) { session = await create("wasm"); backend = "wasm"; }
