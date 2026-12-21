@@ -94,7 +94,7 @@ export function drawScene(ctx, items, view, scores, selectedId) {
     taken.push(spot);
     ring(ctx, cx, cy, radius, score, color, score !== null ? String(score) : info.kind === "other" && sure ? "·" : "?");
     const name = `${info.label}${sure ? "" : "?"}`;
-    if (index < 6 && !small) pill(ctx, cx + radius + 8, cy, item.count > 1 ? `${name} ×${item.count}` : name, width / view.dpr, taken);
+    if (index < 6 && !small) pill(ctx, cx + radius + 8, cy, name, width / view.dpr, taken);
   });
   ctx.globalAlpha = 1;
 }

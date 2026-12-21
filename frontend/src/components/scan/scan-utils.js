@@ -97,3 +97,12 @@ export function groupCrowds(tracks) {
   }
   return items.sort((a, b) => (b.box[2] - b.box[0]) * (b.box[3] - b.box[1]) - (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]));
 }
+
+// Plural names for the food list ("Oranges", "Cherries"). Foods you don't count stay as they are.
+const SAME = new Set(["Spinach", "Kale", "Lettuce", "Broccoli", "Cauliflower", "Cabbage", "Garlic", "Chives", "Celery", "Asparagus", "Fennel", "Basil", "Cilantro", "Parsley", "Mint", "Thyme", "Rosemary", "Oregano", "Ginger", "Turmeric", "Horseradish", "Wheat", "Rice", "Corn", "Barley", "Oats", "Millet", "Salmon", "Mackerel", "Tuna", "Shrimp", "Chicken", "Beef", "Lamb", "Pork", "Bacon", "Ham", "Salami", "Pepperoni", "Butter", "Ghee", "Cookies", "Bread", "Ice Cream", "Cake", "Cereal", "Oatmeal", "Coca Cola", "Pepsi", "Coffee", "Tea", "Lemonade", "Beer", "Mayonnaise", "Guacamole", "Salsa", "Ketchup", "Popcorn", "Beef Jerky", "French Fries", "Pizza", "Mushrooms", "Sprouts", "White fish", "Milk", "Cheese", "Yogurt", "Dill", "Green beans", "Watermelon", "Muskmelon", "Pumpkin", "Butternut Squash", "Cassava"]);
+export function plural(name) {
+  if (SAME.has(name)) return name;
+  if (/[^aeiou]y$/.test(name)) return name.slice(0, -1) + "ies";
+  if (/(s|x|ch|sh)$/.test(name) || /(Potato|Tomato|Mango)$/.test(name)) return name + "es";
+  return name + "s";
+}

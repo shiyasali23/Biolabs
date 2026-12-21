@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X, SwitchCamera, Pause, Play, ImagePlus, Camera, ScanLine, ShieldCheck } from "lucide-react";
 import { useUser } from "@/contexts/userContext";
-import { CLASSES, MODEL_CACHE, MODEL_MB, MODEL_URL, buildScores, isSure, createTracker, describe, groupCrowds, verdict, TONE } from "./scan-utils";
+import { CLASSES, MODEL_CACHE, MODEL_MB, MODEL_URL, buildScores, isSure, createTracker, describe, groupCrowds, verdict, plural, TONE } from "./scan-utils";
 import { drawScene, hitTest } from "./scan-draw";
 import styles from "./FoodScanner.module.css";
 
@@ -19,6 +19,7 @@ function Ring({ score, tone, size = 44 }) {
   const r = size / 2 - 4, c = 2 * Math.PI * r;
   return <svg className={styles.ring} width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
     <circle cx={size / 2} cy={size / 2} r={r} className={styles.ringTrack} />
+    <circle cx={size / 2} cy={size / 2} r={r - 2} className={styles.ringFill} />
     {score !== null && <circle cx={size / 2} cy={size / 2} r={r} stroke={TONE[tone]} strokeDasharray={`${c * Math.max(0.02, score / 100)} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} className={styles.ringArc} />}
     <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" style={{ fontSize: size * 0.3 }}>{score ?? (tone === "none" ? "?" : "")}</text>
   </svg>;
@@ -236,9 +237,9 @@ export default function FoodScanner() {
   const loading = model.status === "loading" || model.status === "idle";
   const hint = model.status === "error" ? null
     : loading ? (model.progress > 0 && model.progress < 1 ? `Getting the scanner ready, ${Math.round(model.progress * 100)}%` : "Getting the scanner ready")
-    : mode === "photo" ? (live.current.busy ? "Looking at your photo" : tray.length ? `${tray.length} ${tray.length === 1 ? "food" : "foods"} found. Tap one for details.` : "No food found in this photo")
-    : paused ? "Paused. Tap a food for details."
-    : tray.length ? `${tray.length} ${tray.length === 1 ? "food" : "foods"} found. Tap one for details.` : "Point the camera at food";
+    : mode === "photo" ? (live.current.busy ? "Looking at your photo" : tray.length ? `${tray.length} ${tray.length === 1 ? "food" : "foods"} found` : "No food found in this photo")
+    : paused ? "Paused"
+    : tray.length ? `${tray.length} ${tray.length === 1 ? "food" : "foods"} found` : "Point the camera at food";
   const sheetFood = selected?.kind === "food" ? selected : null;
 
   return <main className={styles.page}>
@@ -249,7 +250,7 @@ export default function FoodScanner() {
       {camera.status === "starting" && mode === "camera" && <div className={styles.center}><Camera size={22} aria-hidden="true" /><span>Opening the camera</span></div>}
       {camera.status === "error" && mode === "camera" && <div className={styles.center} role="alert" onClick={e => e.stopPropagation()}>
         <Camera size={24} aria-hidden="true" /><p>{camera.message}</p>
-        <div className={styles.row}><button className={styles.primary} onClick={() => startCamera()}>Try again</button><button className={styles.secondary} onClick={() => fileRef.current?.click()}>Scan a photo</button></div>
+        <div className={styles.btnRow}><button className={styles.primary} onClick={() => startCamera()}>Try again</button><button className={styles.secondary} onClick={() => fileRef.current?.click()}>Upload</button></div>
       </div>}
       {model.status === "error" && <div className={styles.center} role="alert" onClick={e => e.stopPropagation()}>
         <p>The scanner could not load. Check your connection and try again.</p>
@@ -259,29 +260,30 @@ export default function FoodScanner() {
 
     <header className={styles.top}>
       <button className={styles.iconButton} onClick={close} aria-label="Close scanner"><X size={20} /></button>
-      <div className={styles.title}><strong>Food scanner</strong>{isSample && <span>Sample data</span>}</div>
       <div className={styles.topActions}>
+        {mode === "photo"
+          ? <button className={styles.iconButton} onClick={() => { setSelected(null); startCamera(); }} aria-label="Back to camera"><Camera size={19} /></button>
+          : <button className={styles.iconButton} onClick={() => fileRef.current?.click()} aria-label="Upload a photo"><ImagePlus size={19} /></button>}
         {mode === "camera" && camera.count > 1 && <button className={styles.iconButton} onClick={() => startCamera(camera.facing === "environment" ? "user" : "environment")} aria-label="Switch camera"><SwitchCamera size={19} /></button>}
         {mode === "camera" && camera.status === "on" && <button className={styles.iconButton} onClick={togglePause} aria-label={paused ? "Resume scanning" : "Pause scanning"}>{paused ? <Play size={19} /> : <Pause size={19} />}</button>}
       </div>
     </header>
     {debug && <p className={styles.debug}>{model.backend || "loading"} · {stats.fps} fps · {stats.ms} ms</p>}
 
-    <footer className={styles.bottom}>
-      {hint && <p className={styles.hint} aria-live="polite">{loading && <span className={styles.progress} style={{ "--p": model.progress }} aria-hidden="true" />}{hint}</p>}
-      {loading && model.progress < 1 && <p className={styles.subhint}>First time only, about {MODEL_MB} MB. Next time it opens at once.</p>}
-      {tray.length > 0 && <ul className={styles.tray} aria-label="Foods found">
-        {tray.map(item => <li key={item.label}><button className={styles.chip} onClick={() => setSelected({ ...item })} aria-label={item.sure && item.score !== null ? `${item.label}, ${item.score} out of 100, ${verdict(item.score).word}` : `Maybe ${item.label}, details`}>
-          <Ring score={item.sure ? item.score : null} tone={item.sure ? item.tone : "none"} size={34} /><span>{item.label}{item.sure ? "" : "?"}</span>
-        </button></li>)}
-      </ul>}
-      <div className={styles.actions}>
-        {mode === "photo"
-          ? <button className={styles.secondaryDark} onClick={() => { setSelected(null); startCamera(); }}><Camera size={18} aria-hidden="true" />Back to camera</button>
-          : <button className={styles.secondaryDark} onClick={() => fileRef.current?.click()}><ImagePlus size={18} aria-hidden="true" />Scan a photo</button>}
+    <section className={styles.panel} aria-label="Foods found">
+      <div className={styles.panelHead}>
+        <p className={styles.hint} aria-live="polite">{loading && <span className={styles.progress} style={{ "--p": model.progress }} aria-hidden="true" />}{hint}</p>
       </div>
+      {loading && model.progress < 1 && <p className={styles.subhint}>First time only, about {MODEL_MB} MB. Next time it opens at once.</p>}
+      <ul className={styles.list}>
+        {tray.map(item => <li key={item.label}><button className={styles.row} onClick={() => setSelected({ ...item })} aria-label={item.sure && item.score !== null ? `${item.label}, ${item.score} out of 100, ${verdict(item.score).word}` : `Maybe ${item.label}, details`}>
+          <span className={styles.rowName}>{plural(item.label)}{item.sure ? "" : "?"}</span>
+          <span className={styles.rowVerdict} style={{ color: item.sure && item.score !== null ? TONE[item.tone] : undefined }}>{item.sure && item.score !== null ? verdict(item.score).word : item.kind === "group" ? "Pick one" : "Not sure"}</span>
+          <Ring score={item.sure ? item.score : null} tone={item.sure ? item.tone : "none"} size={40} />
+        </button></li>)}
+      </ul>
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => { scanPhoto(e.target.files?.[0]); e.target.value = ""; }} />
-    </footer>
+    </section>
 
     {selected && <div className={styles.sheetWrap} onClick={() => setSelected(null)}>
       <section className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="scan-sheet-title" onClick={e => e.stopPropagation()}>
