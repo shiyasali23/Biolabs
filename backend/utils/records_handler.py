@@ -2,10 +2,8 @@ from webapp.serializers import RecordSerializer
 from webapp.models import Record
 
 from utils.response_handler import ResponseHandler
-from utils.objects_handler import ObjectsHandler
 
 response_handler = ResponseHandler()
-objects_handler = ObjectsHandler()
 
 class RecordsHandler:
     
@@ -55,17 +53,8 @@ class RecordsHandler:
             
     def handle_get_record(self, user):
         try:
-            records, error  = objects_handler.get_all_objects(
-                model=Record, 
-                serializer_class=RecordSerializer,
-                prefetch_related_fields=['user'],
-                
-            )
-            
-            if error:
-                return response_handler.handle_exception(
-                    exception=f"Error getting records: {error}"
-                )
+            # Only the signed in user's own records
+            records = RecordSerializer(Record.objects.filter(user=user), many=True).data
             
             return response_handler.handle_response(
                 response=records
