@@ -46,7 +46,7 @@ class ObjectsHandler:
             data, error = self.get_all_objects(
                 model=Biochemical, 
                 serializer_class=BiochemicalViewSerializer if is_response else BiochemicalSerializer,           
-                prefetch_related_fields=['category'],
+                prefetch_related_fields=['category'] if is_response else None,
                 required_fields=['id', 'name', 'unit', 'category' ] if is_response else required_fields
                 
             )
@@ -69,7 +69,7 @@ class ObjectsHandler:
             data, error = self.get_all_objects(
                 model=FoodNutrient, 
                 serializer_class=FoodNutrientSerializer ,         
-                prefetch_related_fields=['food', 'nutrient']
+                prefetch_related_fields=['food__subcategory__category', 'nutrient__category']
             )
             if error:
                 return None, error

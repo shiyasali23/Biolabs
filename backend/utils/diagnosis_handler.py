@@ -29,7 +29,8 @@ class DiagnosisHandler:
     def _load_diseases_data(self):
         try:
             diseases_obj = objects_handler.get_all_objects(
-                model=Disease, serializer_class=DiseaseSerializer
+                model=Disease, serializer_class=DiseaseSerializer,
+                prefetch_related_fields=['medications', 'precautions', 'diets']
             )
             if not diseases_obj[0]:  # Check if data fetching failed
                 raise Exception("Fetching diseases failed.")

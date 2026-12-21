@@ -11,6 +11,9 @@ DATABASES = {
         "PASSWORD": os.environ.get("DB_PASSWORD", "postgres123"),
         "HOST": os.environ.get("DB_HOST", "db"),
         "PORT": os.environ.get("DB_PORT", "5432"),
+        # Keep the connection open between requests instead of reconnecting every time
+        "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 

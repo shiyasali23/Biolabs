@@ -202,7 +202,7 @@ class UserHandler:
                             queryset=Biometrics.objects.select_related(
                                 'biochemical', 'biochemical__category'
                             ).only(
-                                'id', 'value', 'scaled_value', 'is_hyper', 'expiry_date',
+                                'id', 'biometricsentry', 'value', 'scaled_value', 'is_hyper', 'expiry_date',
                                 'biochemical__id', 'biochemical__name', 'biochemical__unit',
                                 'biochemical__female_min', 'biochemical__female_max',
                                 'biochemical__male_min', 'biochemical__male_max',

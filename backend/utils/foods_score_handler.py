@@ -7,19 +7,16 @@ import json
 
 
 
-from adminpanel.serializers import FoodWeightSerializer, NutrientWeightSerializer
 from adminpanel.models import FoodWeight, NutrientWeight,FoodNutrient, Food
 
 from webapp.serializers import FoodsScoreSerializer
 
-from utils.objects_handler import ObjectsHandler
 from utils.response_handler import ResponseHandler
 from utils.user_handler import UserHandler
 
 logger = logging.getLogger(__name__)
 
 # Initialize utility handlers for database operations, API responses, and user management
-objects_handler = ObjectsHandler()
 response_handler = ResponseHandler()
 user_handler = UserHandler()
 
@@ -69,30 +66,22 @@ class FoodScoreHandler:
     def _load_food_nutrients_weights(self):
         try:
             # Retrieve all food weights with their related biochemical data
-            foods_weights_result = objects_handler.get_all_objects(
-                model=FoodWeight,
-                serializer_class=FoodWeightSerializer,
-                prefetch_related_fields=['biochemical', 'food'],
-                required_fields=['bias', 'weight', 'food', 'food__id', 'biochemical'],
-                order_by=['food__id']
-            )
-            if not foods_weights_result[0]:
+            foods_weights = list(FoodWeight.objects.values(
+                'bias', 'weight', 'food_id', 'food__name', 'biochemical'
+            ).order_by('food_id'))
+            if not foods_weights:
                 raise Exception("Fetching food weights failed.")
 
             # Retrieve all nutrient weights with their related biochemical data
-            nutrients_weights_result = objects_handler.get_all_objects(
-                model=NutrientWeight,
-                serializer_class=NutrientWeightSerializer,
-                prefetch_related_fields=['biochemical', 'nutrient'],
-                required_fields=['bias', 'weight', 'nutrient', 'nutrient__id', 'biochemical'],
-                order_by=['nutrient__id']
-            )
-            if not nutrients_weights_result[0]:
+            nutrients_weights = list(NutrientWeight.objects.values(
+                'bias', 'weight', 'nutrient_id', 'nutrient__name', 'biochemical'
+            ).order_by('nutrient_id'))
+            if not nutrients_weights:
                 raise Exception("Fetching nutrient weights failed.")
 
             return self._create_combined_matrix(
-                food_weight_data=foods_weights_result[0],
-                nutrient_weight_data=nutrients_weights_result[0]
+                food_weight_data=foods_weights,
+                nutrient_weight_data=nutrients_weights
             )
 
         
@@ -114,7 +103,7 @@ class FoodScoreHandler:
                 if food_id not in seen_food_ids:
                     seen_food_ids.add(food_id)
                     unique_food_ids.append(food_id)
-                    food_id_to_name[food_id] = item["food"]
+                    food_id_to_name[food_id] = item["food__name"]
             
             # Process nutrient data to extract unique nutrients and build ID-to-name mapping
             unique_nutrient_ids = []
@@ -126,7 +115,7 @@ class FoodScoreHandler:
                 if nutrient_id not in seen_nutrient_ids:
                     seen_nutrient_ids.add(nutrient_id)
                     unique_nutrient_ids.append(nutrient_id)
-                    nutrient_id_to_name[nutrient_id] = item["nutrient"]
+                    nutrient_id_to_name[nutrient_id] = item["nutrient__name"]
             
             # Extract unique biochemical IDs from combined data sources
             biochemical_ids = sorted({item["biochemical"] for item in food_weight_data + nutrient_weight_data})
