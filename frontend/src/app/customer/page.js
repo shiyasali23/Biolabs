@@ -18,14 +18,14 @@ const HealthScoreGraph = dynamic(() => import("@/components/HealthScoreGraph"), 
 const BiometricsEntryModal = dynamic(() => import("@/components/BiometricsEntryModal"), { ssr: false });
 
 const FOOD_GROUPS = [
-  ["Fruit", ["Strawberry", "Blueberry", "Raspberry", "Orange", "Lime", "Mandarin", "Banana", "Mango", "Pineapple", "Guava", "Kiwi", "Peach", "Plum", "Apricot", "Cherry", "Watermelon", "Muskmelon", "Apple", "Pear"]],
-  ["Vegetables & herbs", ["Spinach", "Kale", "Lettuce", "Broccoli", "Cauliflower", "Cabbage", "Green Peas", "Carrots", "Sweet Potatoes", "Beets", "Radishes", "Potatoes", "Yams", "Cassava", "Butternut Squash", "Zucchini", "Pumpkin", "Cucumber", "Tomatoes", "Bell Peppers", "Eggplants", "Garlic", "Onion", "Chives", "Celery", "Asparagus", "Fennel", "Basil", "Cilantro", "Parsley", "Mint", "Thyme", "Rosemary", "Oregano", "Ginger", "Turmeric", "Horseradish", "Button Mushrooms", "Shiitake Mushrooms", "Portobello Mushrooms", "Oyster Mushrooms", "Alfalfa Sprouts", "Bean Sprouts", "Broccoli Sprouts"]],
+  ["Fruit", ["Strawberry", "Blueberry", "Raspberry", "Orange", "Lime", "Mandarin Orange", "Banana", "Mango", "Pineapple", "Guava", "Kiwi", "Peach", "Plum", "Apricot", "Cherry", "Watermelon", "Muskmelon", "Apple", "Pear"]],
+  ["Vegetables & herbs", ["Spinach", "Kale", "Lettuce", "Broccoli", "Cauliflower", "Cabbage", "Pea", "Carrot", "Sweet Potato", "Beet", "Radish", "Potato", "Yam", "Cassava", "Butternut Squash", "Zucchini", "Pumpkin", "Cucumber", "Tomato", "Bell Pepper", "Eggplant", "Garlic", "Onion", "Chives", "Celery", "Asparagus", "Fennel", "Basil", "Cilantro", "Parsley", "Mint", "Thyme", "Rosemary", "Oregano", "Ginger", "Turmeric", "Horseradish", "Button Mushrooms", "Shiitake Mushrooms", "Portobello Mushrooms", "Oyster Mushrooms", "Alfalfa Sprouts", "Bean Sprouts", "Broccoli Sprouts"]],
   ["Nuts & seeds", ["Almond", "Cashew", "Chestnut", "Hazelnut", "Pistachio", "Walnut", "Pine Nut", "Sunflower Seed", "Pumpkin Seed", "Chia Seed", "Flax Seed", "Sesame Seed"]],
-  ["Grains & legumes", ["Lentils", "Chickpeas", "Kidney Beans", "Wheat", "Rice", "Corn", "Barley", "Oats", "Millet", "Oatmeal"]],
-  ["Seafood", ["Salmon", "Mackerel", "Sardines", "Tuna", "Cod", "Haddock", "Tilapia", "Halibut", "Pollock", "Shrimp", "Crab", "Oysters", "Lobster", "Mussels"]],
-  ["Protein", ["Chicken", "Beef", "Lamb", "Pork", "Bacon", "Sausage", "Ham", "Salami", "Pepperoni", "Eggs"]],
+  ["Grains & legumes", ["Lentil", "Chickpea", "Kidney Bean", "Wheat", "Rice", "Corn", "Barley", "Oats", "Millet", "Oatmeal"]],
+  ["Seafood", ["Salmon", "Mackerel", "Sardine", "Tuna", "Cod", "Haddock", "Tilapia", "Halibut", "Pollock", "Shrimp", "Crab", "Oyster", "Lobster", "Mussel"]],
+  ["Protein", ["Chicken", "Beef", "Lamb", "Pork", "Bacon", "Sausage", "Ham", "Salami", "Pepperoni", "Egg"]],
   ["Dairy & alternatives", ["Whole Milk", "Almond Milk", "Soy Milk", "Cheddar", "Mozzarella", "Greek Yogurt", "Yogurt", "Butter", "Ghee"]],
-  ["Drinks & prepared foods", ["Coffee", "Tea", "Lemonade", "Coca Cola", "Pepsi", "Beer", "Guacamole", "Salsa", "Popcorn", "Tacos", "Bread", "Crackers"]],
+  ["Drinks & prepared foods", ["Coffee", "Tea", "Lemonade", "Coca Cola", "Pepsi", "Beer", "Guacamole", "Salsa", "Popcorn", "Taco", "Bread", "Cracker"]],
 ];
 
 export default function Customer() {
