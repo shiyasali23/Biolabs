@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, Sparkles, UserRound, ChartNoAxesCombined, Database, Apple, Microscope, Stethoscope, HeartPulse, ArrowUpRight } from "lucide-react";
+import { Menu, ScanLine, Sparkles, UserRound, ChartNoAxesCombined, Database, Apple, Microscope, Stethoscope, HeartPulse, ArrowUpRight } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useUser } from "@/contexts/userContext";
 import { useIntelligence } from "@/contexts/intelligenceContext";
@@ -12,7 +12,7 @@ import BrandLogo from "./BrandLogo";
 import { rememberToolOpener } from "./clinical-tools/navigation";
 // The chat panel is only needed once Intelligence is opened.
 const Intelligence = dynamic(() => import("./Intelligence"), { ssr: false });
-const items = [["/workspace/analytics","Analytics",ChartNoAxesCombined],["/workspace/vault","Vault",Database],["/workspace/food","Nutrition",Apple],["/workspace/detection","Disease detection",Microscope],["/workspace/diagnosis","Diagnostics",Stethoscope],["/health","Health check-in",HeartPulse]];
+const items = [["/workspace/analytics","Analytics",ChartNoAxesCombined],["/workspace/vault","Vault",Database],["/workspace/food","Nutrition",Apple],["/workspace/detection","Disease detection",Microscope],["/workspace/diagnosis","Diagnostics",Stethoscope],["/health","Health check-in",HeartPulse],["/scan","Food scanner",ScanLine]];
 export default function Header({ pagePath }) {
   const currentPath = usePathname();
   const path = pagePath ?? currentPath;
@@ -68,7 +68,7 @@ export default function Header({ pagePath }) {
       <div className={workspace?"workspace-topbar-inner":"bio-container public-nav-inner"}>
         <div className="topbar-brand-controls">{brand()}</div>
         {!workspace && <nav className="public-nav" aria-label="Primary navigation"><Link href="/#products">Products</Link><Link href="/#solutions">Platform</Link><Link href="/info">About</Link></nav>}
-        <div className="topbar-actions"><button aria-label="Open Intelligence" className="intelligence-trigger" onClick={()=>openIntelligence()}><Sparkles size={16}/><span>Intelligence</span></button><button ref={menuTriggerRef} className="bio-icon-button nav-menu-trigger" aria-label="Open navigation" aria-expanded={menu} aria-controls="workspace-navigation" onClick={()=>setMenu(true)}><Menu size={18}/></button></div>
+        <div className="topbar-actions"><Link href="/scan" aria-label="Scan food with your camera" className="intelligence-trigger scan-trigger"><ScanLine size={16}/><span>Scan</span></Link><button aria-label="Open Intelligence" className="intelligence-trigger" onClick={()=>openIntelligence()}><Sparkles size={16}/><span>Intelligence</span></button><button ref={menuTriggerRef} className="bio-icon-button nav-menu-trigger" aria-label="Open navigation" aria-expanded={menu} aria-controls="workspace-navigation" onClick={()=>setMenu(true)}><Menu size={18}/></button></div>
       </div>
     </header>
     {workspace && isSample && <div className="sample-banner"><span><strong>Sample workspace</strong> · Demonstration data, not your medical records.</span><Link href="/sign-in">Sign in to save your own data →</Link></div>}

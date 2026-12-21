@@ -382,3 +382,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .crm-summary { margin-top:0; }
 .crm-section { margin-bottom:40px; scroll-margin-top:88px; }
 .crm-section .clinical-tool-content>div { padding:0; }
+
+/* Food scanner entry in the header: always visible, icon only on small screens. */
+.public-topbar .intelligence-trigger.scan-trigger { display:flex; }
+@media (max-width: 640px) {
+  .scan-trigger { justify-content:center; min-width:44px; }
+  .scan-trigger span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}

@@ -33,6 +33,8 @@ export default function AppShell({ children, fontClass, modal }) {
   }, [path]);
   if (["/workspace/detection", "/workspace/diagnosis"].includes(path)) return <>{children}{modal}</>;
   if (path?.startsWith("/fold")) return <>{children}{modal}</>;
+  // The food scanner is a full screen camera with its own controls.
+  if (path === "/scan") return <div className={`bio-redesign ${fontClass}`}>{children}</div>;
   if (path === "/customer") return <div className={`bio-redesign ${fontClass}`}><a href="#customer-content" className="skip-link">Skip to content</a>{children}<Footer/>{modal}</div>;
   const workspace = !["/", "/info", "/sign-in", "/sign-up"].includes(path);
   const shellClass = workspace ? "workspace-shell" : path === "/" ? "public-shell home-shell" : "public-shell";
