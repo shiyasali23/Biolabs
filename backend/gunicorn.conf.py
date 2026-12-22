@@ -7,6 +7,10 @@ preload_app = True
 # The worker heartbeat file must not wait on a slow disk
 worker_tmp_dir = "/dev/shm"
 
+# When the server is short on memory the first request can be slow. Let it finish: a worker
+# stopped halfway loses its progress, and the next request starts from zero again
+timeout = 120
+
 
 def when_ready(server):
     """
