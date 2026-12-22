@@ -4,7 +4,8 @@ import { getConditions } from "@/lib/biochemicals-api";
 // Shapes raw biometric entries for the dashboards: the health-score series, every measurement grouped by category
 // with its history, the latest value of each measurement, and the latest above/below-range values (with any linked
 // conditions from the API). Above/below lists share objects with latestBiometrics, so conditions show in both.
-export const processBiometricData = async (rawEntries) => {
+// The sample passes its own conditions, so it opens without waiting for the server.
+export const processBiometricData = async (rawEntries, knownConditions) => {
   // Ignore malformed entries so one bad record cannot break the whole page.
   const entries = (Array.isArray(rawEntries) ? rawEntries : []).filter((entry) => entry && Array.isArray(entry.biometrics));
   const healthScore = entries
@@ -48,7 +49,7 @@ export const processBiometricData = async (rawEntries) => {
 
   const flagged = latestBiometrics.filter(({ isHyper }) => isHyper !== null).map(({ id, isHyper }) => ({ id, is_hyper: isHyper }));
   if (flagged.length) {
-    try { attachConditions(await getConditions(flagged), hyper, hypo); }
+    try { attachConditions(knownConditions ?? await getConditions(flagged), hyper, hypo); }
     catch (error) { console.error("Error fetching conditions:", error); }
   }
   return { healthScore, biometrics, latestBiometrics, hyperBiochemicals: hyper, hypoBiochemicals: hypo };

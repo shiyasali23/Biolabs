@@ -154,7 +154,7 @@ export const UserProvider = ({ children }) => {
       latestBiometrics,
       hyperBiochemicals,
       hypoBiochemicals,
-    } = await processBiometricData(processedDummyData);
+    } = await processBiometricData(processedDummyData, dummyUserData.conditions);
 
     if (healthScore) setHealthScore(healthScore);
     if (biometrics) setBiometrics(biometrics);
