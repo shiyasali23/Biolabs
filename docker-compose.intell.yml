@@ -10,8 +10,8 @@ services:
       - "8003:8003"
     restart: unless-stopped
     environment:
-      AWS_ACCESS_KEY_ID: AKIAQLSIVXKT626IVTKH
-      AWS_SECRET_ACCESS_KEY: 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
+      AWS_ACCESS_KEY_ID:
+      AWS_SECRET_ACCESS_KEY:
     volumes:
       - ./intelligence/database:/app/database
       - ./intelligence/vectors:/app/vectors
