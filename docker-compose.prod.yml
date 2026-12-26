@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: biolabs
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres123
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set it in .env next to this file}
     volumes:
       - pg_data:/var/lib/postgresql/data
     networks:
@@ -23,7 +23,8 @@ services:
       DB_ENGINE: django.db.backends.postgresql
       DB_NAME: biolabs
       DB_USER: postgres
-      DB_PASSWORD: postgres123
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY:?set it in .env next to this file}
       DB_HOST: db
       DB_PORT: "5432"
     depends_on:
