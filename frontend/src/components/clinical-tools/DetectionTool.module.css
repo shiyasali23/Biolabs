@@ -1,0 +1,76 @@
+.overview { outline: none; }
+.modelRow { display: grid; grid-template-columns: minmax(180px,.8fr) minmax(0,2fr) auto; align-items: center; gap: 20px 32px; padding: 28px; }
+.modelRow + .modelRow { border-top: 1px solid var(--line); }
+.modelIdentity { grid-column: 1; grid-row: 1; min-width: 0; }
+.modelIdentity h2 { margin: 0; font: var(--w-title) var(--t-h4)/1.25 var(--font-title); letter-spacing: var(--title-spacing); }
+.openModel { display: inline-flex; min-height: 44px; grid-column: 3; grid-row: 1; align-items: center; justify-content: center; justify-self: end; gap: 10px; padding: 0 16px 0 18px; border-radius: var(--r-pill); background: var(--paper-2); font-size: var(--t-ui); font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color var(--motion-fast) ease; }
+.openModel:hover:not(:disabled) { background: var(--line-2); }
+.openModel:disabled { color: var(--ink-3); cursor: wait; }
+.openModel svg { flex-shrink: 0; transition: rotate var(--motion-base) var(--motion-ease); }
+.openModel[aria-expanded=true] svg { rotate: 180deg; }
+.modelOutputs { grid-column: 2; grid-row: 1; min-width: 0; }
+/* Plain-language verdict next to the model name, in the outcome's colour. */
+.verdict,.pending { margin: 4px 0 0; font-size: var(--t-ui); line-height: 1.5; }
+.verdict { display: flex; align-items: baseline; gap: 8px; }
+.verdict strong { color: var(--tone); font-size: var(--t-body); font-weight: var(--w-strong); }
+.verdict span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.verdict[data-tone="good"] { --tone: var(--good); }
+.verdict[data-tone="warn"] { --tone: var(--warn); }
+.verdict[data-tone="bad"] { --tone: var(--bad); }
+.pending { color: var(--ink-3); }
+.rowError { margin: 12px 0 0; color: var(--bad); font-size: var(--t-ui); line-height: 1.5; }
+.inputPanel { grid-column: 1/-1; grid-row: 2; min-width: 0; padding-top: 8px; }
+.inputPanel[hidden] { display: none; }
+.inputPanel fieldset:first-child { margin-top: 0; }
+.inputPanel legend { font-size: var(--t-body); }
+.inputActions { display: flex; justify-content: flex-end; margin-top: 20px; }
+.fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; align-items: end; }
+.footer > div { min-width: 0; }
+
+/* One flat ring per outcome. The returned outcome is the only one in full colour. */
+.outcomes { display: grid; gap: 16px; margin: 0; }
+.outcome { --tone: var(--neutral-mark); display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 8px; }
+.outcome[data-tone="good"] { --tone: var(--good-mark); }
+.outcome[data-tone="warn"] { --tone: var(--warn-mark); }
+.outcome[data-tone="bad"] { --tone: var(--bad-mark); }
+.outcome dt { order: 2; color: var(--ink-2); font-size: var(--t-ui); line-height: 1.4; }
+.outcome dd { position: relative; display: grid; width: 100%; max-width: 88px; aspect-ratio: 1; margin: 0; place-items: center; }
+.outcome svg { position: absolute; width: 100%; height: 100%; overflow: visible; }
+.ringTrack,.ringValue { fill: none; stroke-width: 7; stroke-linecap: round; }
+.ringTrack { stroke: var(--paper-2); }
+.ringValue { stroke: color-mix(in srgb,var(--tone) 42%,var(--white)); }
+.ringScore { position: relative; font: 500 var(--t-body)/1 var(--font-title); letter-spacing: var(--title-spacing); font-variant-numeric: tabular-nums; }
+.outcome[data-selected] .ringValue { stroke: var(--tone); }
+.outcome[data-selected] .ringScore { font-weight: var(--w-strong); }
+.outcome[data-selected] dt { color: var(--ink); font-weight: var(--w-strong); }
+
+@media (max-width: 850px) {
+  .modelRow { grid-template-columns: minmax(0,1fr) auto; padding: 24px; }
+  .modelIdentity { grid-column: 1; grid-row: 1; }
+  .openModel { grid-column: 2; grid-row: 1; }
+  .modelOutputs { grid-column: 1/-1; grid-row: 2; }
+  .inputPanel { grid-row: 3; }
+  .fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .modelRow { gap: 16px 12px; padding: 18px 16px 20px; }
+  .openModel { gap: 8px; padding: 0 12px 0 14px; }
+  .outcomes { gap: 10px; }
+  .outcome { gap: 6px; }
+  .outcome dd { max-width: 72px; }
+  .ringScore { font-size: var(--t-ui); }
+  .fields { grid-template-columns: 1fr; }
+  .footer button { min-width: 116px; }
+}
+@media (max-width: 360px) {
+  .verdict { flex-wrap: wrap; }
+  .outcomes { gap: 6px; }
+  .ringScore,.outcome dt { font-size: var(--t-caption); }
+}
+@media (prefers-reduced-motion: reduce) { .openModel,.openModel svg { transition: none; } }
+
+/* Result arrival: each ring draws from zero to its probability; the plain-language verdict fades in with it. */
+@keyframes ringDraw { from { stroke-dashoffset: var(--dash); } }
+@keyframes verdictIn { from { opacity: 0; translate: 0 6px; } }
+.ringValue { animation: ringDraw 1s var(--motion-ease) .05s backwards; }
+.ringScore,.verdict { animation: verdictIn .5s var(--motion-ease) .2s backwards; }

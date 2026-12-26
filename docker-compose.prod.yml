@@ -3,12 +3,10 @@ services:
     image: postgres:15
     container_name: db
     restart: always
-    ports:
-      - "5432:5432"
     environment:
       POSTGRES_DB: biolabs
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres123
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set it in .env next to this file}
     volumes:
       - pg_data:/var/lib/postgresql/data
     networks:
@@ -20,14 +18,13 @@ services:
       dockerfile: Dockerfile
     container_name: backend
     restart: unless-stopped
-    ports:
-      - "8000:8000"
     environment:
       DJANGO_SETTINGS_MODULE: backend.settings.production
       DB_ENGINE: django.db.backends.postgresql
       DB_NAME: biolabs
       DB_USER: postgres
-      DB_PASSWORD: postgres123
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY:?set it in .env next to this file}
       DB_HOST: db
       DB_PORT: "5432"
     depends_on:
@@ -41,21 +38,6 @@ services:
       dockerfile: Dockerfile
     container_name: diagnosis
     restart: unless-stopped
-    ports:
-      - "8001:8001"
-    environment:
-      BACKEND_API_URL: "http://backend:8000/backend"
-    networks:
-      - app-network
-
-  detection:
-    build:
-      context: ./detection
-      dockerfile: Dockerfile
-    container_name: detection
-    restart: unless-stopped
-    ports:
-      - "8002:8002"
     environment:
       BACKEND_API_URL: "http://backend:8000/backend"
     networks:
@@ -67,8 +49,6 @@ services:
       dockerfile: Dockerfile
     container_name: frontend
     restart: unless-stopped
-    ports:
-      - "3000:3000"
     networks:
       - app-network
 
@@ -121,7 +101,6 @@ services:
       - backend
       - biofold-frontend
       - diagnosis
-      - detection
 
 networks:
   app-network:

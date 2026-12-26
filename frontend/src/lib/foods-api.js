@@ -1,101 +1,32 @@
+import { BACKEND_API_URL, failure, request } from "./http.js";
 import { cacheManager } from "@/utils/cache-wroker";
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_BACKEND_API_URL || "/backend";
 
 export const getFoodNutrients = async () => {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-  try {
-    const response = await fetch(`${BACKEND_API_URL}/food_nutrients`, {
-      method: "GET",
-      signal: controller.signal,
-      headers: { "Content-Type": "application/json" },
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-
-    const result = await response.json();
-    return result.response || null;
-  } catch (error) {
-    console.error("Error fetching food nutrients:", error.message);
-    return null;
-  } finally {
-    clearTimeout(timeoutId);
-  }
+  const result = await request(`${BACKEND_API_URL}/food_nutrients`);
+  if (!result.ok) { console.error("Error fetching food nutrients:", failure(result)); return null; }
+  return result.body?.response || null;
 };
 
-export const createFoodsscore = async (unExpiredBiometricsData) => {
-  const token = cacheManager.get("token");
-  if (!token) {
-    throw new Error("Something went wrong,");
-  }
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000);
+// The id the food detection model is saved under in the backend.
+const FOOD_MODEL_ID = "qrtdh67fhtyrhd";
 
-  try {
-    const response = await fetch(`${BACKEND_API_URL}/foods_score/create`, {
-      method: "POST",
-      signal: controller.signal,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Token ${token}`,
-      },
-      body: JSON.stringify({ data: unExpiredBiometricsData }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-
-    const result = await response.json();
-    return result.response || null;
-  } catch (error) {
-    console.error("Error creaating foods score:", error);
-    return null;
-  } finally {
-    clearTimeout(timeoutId);
-  }
-};
-
-//----------------------Detection--------------------------------------------------
-
-const DETECTION_API_URL =
-  process.env.NEXT_PUBLIC_DETECTION_API_URL || "/detection";
 export const detectFood = async (file) => {
-  const token = cacheManager.get("token");
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-  const formData = new FormData();
-  formData.append("file", file);
-  if (token) {
-    formData.append("token", token);
-  }
-
   try {
-    const response = await fetch(`${DETECTION_API_URL}/detect`, {
-      method: "POST",
-      signal: controller.signal,
-      body: formData,
-    });
-
-    if (!response.ok) {
-      throw new Error(`Error detecting food: ${response.status}`);
-    }
-
-    const result = await response.json();
-
-    if (result.response == null) {
-      return { detectedFoods: null, message: "No Food Detected. Try New" };
-    }
-    return { detectedFoods: result.response, message: null };
+    // Loaded with the first photo so pages do not carry the scanner code.
+    const { findFoods } = await import("./food-detector");
+    const detectedFoods = await findFoods(file);
+    if (!detectedFoods.length) return { detectedFoods: null, message: "No Food Detected. Try New" };
+    registerPrediction(detectedFoods);
+    return { detectedFoods, message: null };
   } catch (error) {
     console.error("Error detecting food:", error.message);
     return { detectedFoods: null, message: "Something went wrong" };
-  } finally {
-    clearTimeout(timeoutId);
   }
+};
+
+// Saves the names that were found (never the photo). The result on screen does not wait for it.
+const registerPrediction = async (prediction) => {
+  const result = await request(`${BACKEND_API_URL}/register_prediction`, { method: "POST", json: { data: { token: cacheManager.get("token"), prediction, model_id: FOOD_MODEL_ID } } });
+  if (!result.ok) console.error("Error saving food detection:", failure(result));
 };

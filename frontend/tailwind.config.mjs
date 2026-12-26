@@ -7,6 +7,14 @@ export default {
   ],
   theme: {
   	extend: {
+  		// The site's text scale. Small text stays readable: nothing below 13.5px.
+  		fontSize: {
+  			xs: ['13.5px', '1.25rem'],
+  			sm: ['15px', '1.45rem'],
+  			base: ['17px', '1.7rem'],
+  			lg: ['19px', '1.75rem'],
+  			xl: ['21px', '1.85rem']
+  		},
   		keyframes: {
   			charReveal: {
   				'0%': {

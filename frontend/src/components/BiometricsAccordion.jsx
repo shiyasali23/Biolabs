@@ -1,37 +1,10 @@
-import React, { useMemo } from "react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import BiochemicalLineGraph from "./BiochemicalLineGraph";
+import { headingCase } from "@/lib/heading-case";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import dynamic from "next/dynamic";
+// Charts mount only inside an opened category, so chart.js loads on first open.
+const BiochemicalLineGraph = dynamic(() => import("./BiochemicalLineGraph"), { ssr: false, loading: () => <div className="bio-panel min-h-64" aria-hidden="true" /> });
 
-const BiometricsAccordion = ({biometrics}) => {
-  
-
-  const categories = useMemo(() => biometrics ? Object.keys(biometrics) : [], [biometrics]);
-
-  return (
-    <div className="w-full h-full">
-      {biometrics && (
-        <Accordion type="single" collapsible className="border ">
-          {categories.map((category) => (
-            <AccordionItem key={category} value={category}>
-              <AccordionTrigger className="ml-7  font-semibold text-sm">{category}</AccordionTrigger>
-              <AccordionContent className="grid  grid-cols-1 md:grid-cols-2 gap-2 list-disc px-2">
-                {useMemo(() => 
-                  Object.entries(biometrics[category]).map(([name, biochemical]) => (
-                    <BiochemicalLineGraph key={name} name={name} biochemical={biochemical} />
-                  )), 
-                [biometrics[category]])}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      )}
-    </div>
-  );
-};
-
-export default BiometricsAccordion;
+export default function BiometricsAccordion({ biometrics }) {
+  const categories = biometrics ? Object.keys(biometrics) : [];
+  return <Accordion type="single" collapsible className="border-t">{categories.map((category) => <AccordionItem key={category} value={category}><AccordionTrigger className="min-h-[56px] py-0 font-[family-name:var(--font-text)] text-base font-medium hover:no-underline">{headingCase(category)}<span className="ml-auto mr-4 text-sm font-normal text-[var(--ink-3)]">{Object.keys(biometrics[category]).length} markers</span></AccordionTrigger><AccordionContent className="grid gap-2 pb-5 sm:grid-cols-2 sm:gap-3"><>{Object.entries(biometrics[category]).map(([name, biochemical]) => <BiochemicalLineGraph key={name} name={name} biochemical={biochemical}/>)}</></AccordionContent></AccordionItem>)}</Accordion>;
+}

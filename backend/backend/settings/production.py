@@ -8,9 +8,12 @@ DATABASES = {
         "ENGINE": os.environ.get("DB_ENGINE", "django.db.backends.postgresql"),
         "NAME": os.environ.get("DB_NAME", "biolabs"),
         "USER": os.environ.get("DB_USER", "postgres"),
-        "PASSWORD": os.environ.get("DB_PASSWORD", "postgres123"),
+        "PASSWORD": os.environ.get("DB_PASSWORD", ""),
         "HOST": os.environ.get("DB_HOST", "db"),
         "PORT": os.environ.get("DB_PORT", "5432"),
+        # Keep the connection open between requests instead of reconnecting every time
+        "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 
@@ -24,7 +27,6 @@ ALLOWED_HOSTS = [
     '[::1]',
     'frontend',
     'diagnosis',
-    'detection',
     'testserver',
     'biolabsltd.com',
     'www.biolabsltd.com',
@@ -37,8 +39,6 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",  # Local development frontend
     "http://diagnosis:8001",  # diagnosis service in Docker
     "http://localhost:8001",  # Local development diagnosis
-    "http://detection:8002",  # detection service in Docker
-    "http://localhost:8002",  # Local development detection
     "https://biolabsltd.com",  # Production frontend (SSL)
     "https://www.biolabsltd.com",  # Production frontend (SSL)
 ]

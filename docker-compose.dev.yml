@@ -9,12 +9,13 @@ services:
     container_name: backend
     ports:
       - "8000:8000"
+    env_file: ./backend/.env
     environment:
       DJANGO_SETTINGS_MODULE: backend.settings.production
       DB_ENGINE: django.db.backends.postgresql
       DB_NAME: biolabs
       DB_USER: postgres
-      DB_PASSWORD: postgres123
+      SECRET_KEY: local-development-only
       DB_HOST: host.docker.internal
       DB_PORT: "5432"
     extra_hosts:
@@ -33,18 +34,6 @@ services:
     networks:
       - app-network
   
-  # detection service for Fast API
-  detection:
-    build:
-      context: ./detection
-      dockerfile: Dockerfile
-    container_name: detection
-    ports:
-      - "8002:8002"
-    networks:
-      - app-network
-  
-
   # Frontend service for Next.js
   frontend:
     build:

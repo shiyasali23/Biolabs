@@ -31,12 +31,13 @@ aws/
 
 .env.local
 .env.*.local
+/.env
 backend/.env
 backend/.env.*
 diagnosis/.env
 diagnosis/.env.*
-detection/.env
-detection/.env.*
+# Old server food detection, replaced by the model that runs in the browser (frontend/src/lib/food-detector.js)
+detection/
 intelligence/.env
 intelligence/.env.*
 
@@ -47,3 +48,14 @@ intelligence/dataset/
 intelligence/database/
 intelligence/modal/
 intelligence/*.modal
+
+ai_agent_files/*
+ai_agent_files/
+
+# scratch / abandoned copies (not part of the product)
+ai_egent_files/
+frontend_v2/
+
+# local build output and tooling dirs that must never be committed
+.next-*/
+.impeccable/

@@ -1,0 +1,36 @@
+/* The one sign in card: used in the dialog, on the scanner and inside every page that needs an account. */
+.card { position:relative; width:100%; max-width:420px; padding:36px 24px 24px; border:1px solid var(--line); border-radius:var(--r-l); background:var(--white); color:var(--ink); font-family:var(--font-text); text-align:center; }
+.title { margin:0; font:var(--w-title) var(--t-h3)/1.2 var(--font-title); letter-spacing:var(--title-spacing); }
+.text { margin:8px 0 0; color:var(--ink-2); font-size:var(--t-body); line-height:1.5; text-wrap:balance; }
+.actions { display:grid; gap:10px; margin-top:26px; }
+/* Text sits in the exact centre of every button. The icons share one column, just right of the longest text (68px from the centre). */
+.primary,.sample { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:50px; padding:0 20px; border-radius:var(--r-pill); font-size:var(--t-body); font-weight:500; }
+.primary { color:var(--white); }
+.actions :global(.bio-sign-in) { min-height:50px; border-radius:var(--r-pill); }
+.sample { position:relative; background:var(--aqua); transition:background-color var(--motion-fast) ease; }
+.sample:hover { background:color-mix(in srgb,var(--teal) 14%,var(--aqua)); }
+.sample:disabled { color:var(--ink-3); cursor:wait; }
+.icon { position:absolute; top:calc(50% - 17px); left:calc(50% + 72px); display:grid; place-items:center; width:34px; height:34px; border-radius:var(--r-pill); background:var(--teal); color:var(--white); }
+.actions :global(.bio-google) { position:absolute; top:0; bottom:0; left:calc(50% + 66px); }
+.error { margin:14px 0 0; color:var(--bad); font-size:var(--t-ui); line-height:1.5; }
+.note { margin:18px 0 0; color:var(--ink-3); font-size:var(--t-caption); line-height:1.5; }
+.note span { display:inline-block; } /* each sentence keeps to its own line when both do not fit */
+.note svg { display:inline-block; vertical-align:-3px; margin-right:6px; }
+.close { position:absolute; top:10px; right:10px; display:grid; place-items:center; width:44px; height:44px; border-radius:var(--r-pill); }
+.close:hover { background:var(--paper); }
+
+.panel { display:grid; justify-items:center; padding:32px 0; }
+
+.overlay { position:fixed; inset:0; z-index:100; background:rgb(12 33 28 / .6); }
+.dialog { position:fixed; z-index:101; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px,calc(100vw - 32px)); max-height:calc(100dvh - 40px); overflow-y:auto; border-radius:var(--r-l); box-shadow:var(--lift); outline:none; }
+.dialog .card { border:0; }
+/* Overlay fades, card settles in (scale/translate properties, so the centring transform is untouched). */
+@keyframes overlayIn { from { opacity:0; } }
+@keyframes overlayOut { to { opacity:0; } }
+@keyframes dialogIn { from { opacity:0; scale:.97; translate:0 10px; } }
+@keyframes dialogOut { to { opacity:0; scale:.98; } }
+.overlay[data-state="open"] { animation:overlayIn var(--motion-base) ease-out; }
+.dialog[data-state="open"] { animation:dialogIn .38s var(--motion-ease); }
+.overlay[data-state="closed"] { animation:overlayOut var(--motion-fast) ease-in forwards; }
+.dialog[data-state="closed"] { animation:dialogOut var(--motion-fast) ease-in forwards; }
+@media (prefers-reduced-motion:reduce) { .dialog[data-state="open"] { animation-name:overlayIn; } .dialog[data-state="closed"] { animation-name:overlayOut; } }

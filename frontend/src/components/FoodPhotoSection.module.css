@@ -1,0 +1,25 @@
+.section { --field:var(--white); margin-top:16px; padding:28px; border-radius:var(--r-l); background:var(--paper); scroll-margin-top:16px; }
+.heading { margin-bottom:20px; }
+.heading h2 { font-size:var(--t-h3); font-weight:var(--w-title); line-height:1.25; letter-spacing:var(--title-spacing); }
+.heading p { margin-top:4px; color:var(--ink-2); font-size:var(--t-ui); line-height:1.5; }
+.grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:12px; align-items:stretch; }
+.single { grid-template-columns:1fr; }
+.camera,.results,.detail { min-width:0; }
+.camera { height:320px; }
+.single .camera { height:270px; }
+.camera > div { min-height:0; } /* the live camera view fills the box instead of spilling past it */
+.results,.detail { padding:20px; border-radius:var(--r-m); background:var(--white); }
+.results { display:flex; flex-direction:column; }
+.error { color:var(--bad); font-size:var(--t-ui); line-height:1.5; }
+.detail { margin-top:12px; padding:24px; }
+@media(max-width:860px) { .grid { grid-template-columns:1fr; } }
+/* Phones: heading and the whole camera, including its buttons, fit one screen; the box grows on taller screens. */
+@media(max-width:700px) {
+  .section { margin-top:12px; padding:16px; border-radius:var(--r-m); scroll-margin-top:8px; }
+  .heading { margin-bottom:12px; }
+  .heading p { margin-top:2px; }
+  .grid { gap:10px; }
+  .results,.detail { padding:14px; border-radius:var(--r-s); scroll-margin-top:8px; }
+  .camera,.single .camera { height:clamp(230px,calc(100svh - 170px),300px); }
+  .detail { margin-top:10px; }
+}

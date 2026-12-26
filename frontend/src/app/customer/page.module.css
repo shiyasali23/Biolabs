@@ -1,0 +1,116 @@
+.page{min-height:100vh;background:var(--white);color:var(--ink);font-size:var(--t-body);line-height:1.5}
+.header{display:flex;align-items:center;justify-content:space-between;max-width:1040px;min-height:var(--bar);margin:auto;padding:0 32px}
+.brand{display:flex;align-items:center;gap:11px;min-height:44px;color:var(--ink);font-family:var(--font-inter),sans-serif;font-size:var(--t-ui);font-weight:650;letter-spacing:.26em;text-decoration:none}.brand img{width:25px;height:auto}
+/* "Sign in" and "Your profile" share one right-anchored box, so the label swap after hydration never moves it. */
+.account{display:inline-flex;min-width:118px;min-height:44px;align-items:center;justify-content:flex-end;gap:8px;color:var(--teal);font-size:var(--t-ui);font-weight:500}
+.main{max-width:1040px;margin:auto;padding:16px 32px 48px}
+.notice{padding:16px 0;color:var(--ink-2)}
+.primary{display:inline-flex;min-height:var(--control);align-items:center;justify-content:center;gap:10px;padding:0 22px;border-radius:var(--r-pill);background:var(--forest);color:var(--white);font-size:var(--t-ui);font-weight:500}.primary:hover{background:var(--forest-2)}
+
+/* One panel style, one heading row, one round arrow for every section. */
+.score,.foodRecommendations{--field:var(--white);padding:28px;border-radius:var(--r-l);background:var(--panel)}.score{--panel:var(--aqua-2)}.foodRecommendations{--panel:var(--sage)}
+.sectionHeading,.foodHeading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sectionHeading h2,.foodHeading h2{font-size:var(--t-h3);font-weight:var(--w-title);line-height:1.25;letter-spacing:var(--title-spacing)}
+.textLink{display:inline-flex;min-height:44px;align-items:center;gap:12px;font-size:var(--t-ui);font-weight:500}
+.linkArrow{display:grid;width:44px;height:44px;flex:none;place-items:center;border-radius:var(--r-pill);background:var(--forest);color:var(--white);transition:background-color var(--motion-fast) ease}
+.textLink:hover .linkArrow{background:var(--forest-2)}
+.chart{height:220px;margin-top:20px}
+
+.detection{margin-top:16px;scroll-margin-top:16px}.detection :global(.clinical-tool-content)>div{padding:0}
+.results{margin-top:48px}
+.empty{padding:28px;border-radius:var(--r-l);background:var(--paper)}.empty h3{font-size:var(--t-h4);font-weight:var(--w-title)}.empty p{margin:8px 0 20px;color:var(--ink-2)}
+.group{margin-top:40px;scroll-margin-top:16px}.group:first-child{margin-top:0}
+.groupHeading{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:var(--t-h4);font-weight:var(--w-title);line-height:1.3;letter-spacing:var(--title-spacing)}
+.groupIcon,.resultMark{display:grid;flex:none;place-items:center;border-radius:var(--r-pill);background:var(--tone,var(--ink-3));color:var(--white)}
+.groupIcon{width:30px;height:30px}.resultMark{width:24px;height:24px}
+.groupHeading[data-status=high],.high{--tone:var(--bad-mark)}.groupHeading[data-status=low],.low{--tone:var(--low-mark)}.groupHeading[data-status=normal],.normal{--tone:var(--good-mark)}
+.result.high{background:var(--bad-bg)}.result.low{background:var(--low-bg)}.result.normal{background:var(--good-bg)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.normalCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.result{display:flex;min-width:0;flex-direction:column;padding:20px;border-radius:var(--r-m);background:var(--paper)}
+.resultTop{position:relative}
+/* The arrow sits in the corner and only the first line of a name makes room for it, so whole words fit below. */
+.resultTop .resultMark{position:absolute;top:0;right:0}
+.high h4::before,.low h4::before{content:"";float:right;width:28px;height:1em}
+.result h4{font-family:var(--font-text);text-wrap:wrap;font-size:var(--t-body);font-weight:500;line-height:1.4;overflow-wrap:break-word;min-width:0}
+.value{margin:auto 0 4px;padding-top:18px;font-family:var(--font-title);font-size:var(--t-h2);font-weight:var(--w-title);line-height:1.2;letter-spacing:var(--title-spacing);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.value span{color:var(--ink-2);font-family:var(--font-text);font-size:var(--t-ui);font-weight:400;letter-spacing:normal}
+.range{color:var(--ink-3);font-size:var(--t-ui);line-height:1.5;font-variant-numeric:tabular-nums}
+/* Cards in one row share their three lines: names, numbers and references each start level. */
+@supports(grid-template-rows:subgrid){.result{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}.value{margin-top:0}}
+
+.resultReveal{position:relative}.resultRevealCollapsed{max-height:290px;overflow:hidden}
+.disclosure,.foodDisclosure{position:relative;display:flex;justify-content:center;padding-top:16px}
+.disclosure button,.foodDisclosure button{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;padding:0 20px;border-radius:var(--r-pill);background:var(--paper-2);font-size:var(--t-ui);font-weight:500;transition:background-color var(--motion-fast) ease}
+.disclosure button:hover,.foodDisclosure button:hover{background:var(--line-2)}
+.resultRevealCollapsed .disclosure,.foodRevealCollapsed .foodDisclosure{position:absolute;inset:auto 0 0;align-items:flex-end;min-height:120px;padding:0;background:linear-gradient(to bottom,transparent,var(--white) 40%)}
+.foodDisclosure button{background:var(--white)}.foodDisclosure button:hover{background:var(--paper)}
+.chevronUp{transform:rotate(180deg)}
+
+.foodRecommendations{margin-top:48px;scroll-margin-top:16px}
+.foodHeading{margin-bottom:20px}
+.foodReveal{position:relative}.foodRevealCollapsed{max-height:390px;overflow:hidden}.foodRevealCollapsed .foodDisclosure{background:linear-gradient(to bottom,transparent,var(--panel) 62%)}
+.foodList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.foodList li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:72px;padding:0 20px;border-radius:var(--r-m);background:var(--white)}
+.foodList li:last-child{grid-column:span 2}
+.foodRank,.foodCategory li span{color:var(--ink-3);font-size:var(--t-ui);font-variant-numeric:tabular-nums}
+.foodName{font-size:var(--t-body);font-weight:500;line-height:1.35}
+.foodList .foodLead{grid-column:span 2;background:var(--forest);color:var(--white)}.foodLead .foodRank{color:rgb(255 255 255/.7)}
+.foodNote{padding:5px 12px;border-radius:var(--r-pill);background:var(--sage-2);color:var(--ink);font-size:var(--t-caption);font-weight:500;line-height:1.4}
+.foodContext{margin-top:16px;color:var(--ink-3);font-size:var(--t-caption);line-height:1.5}
+.foodCategories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.foodCategory{padding:18px 20px 8px;border-radius:var(--r-m);background:var(--white)}
+.foodCategoryHeading{padding-bottom:12px;border-bottom:1px solid var(--line)}.foodCategoryHeading h3{font-size:var(--t-body);font-weight:var(--w-strong);line-height:1.3}
+.foodCategory li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;min-height:46px}.foodCategory li+li{border-top:1px solid var(--line)}
+.foodCategory li strong{font-size:var(--t-ui);font-weight:500;line-height:1.35}
+.foodCategories>.foodDisclosure{grid-column:1/-1}
+
+.tools{margin-top:16px}
+.toolLinks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.toolLinks>a{display:grid;grid-template-columns:1fr auto;align-content:space-between;gap:28px 12px;min-height:132px;padding:20px;border-radius:var(--r-m);background:var(--paper);transition:background-color var(--motion-fast) ease}
+.toolLinks>a>div{grid-column:1;grid-row:2;font-size:var(--t-ui);font-weight:500;line-height:1.4}.toolLinks>a>svg:last-child{grid-column:2;grid-row:2;align-self:center}
+.toolLinks>a>svg:first-child{color:var(--teal)}.toolLinks>a:hover{background:var(--paper-2)}
+.footer{margin-top:24px;color:var(--ink-3);font-size:var(--t-caption);line-height:1.5}
+
+.loadedContent{animation:dataReveal .55s var(--motion-ease) both}
+@keyframes dataReveal{from{opacity:0;translate:0 12px}}
+@media(max-width:860px){.toolLinks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Phones: every section fits one screen. Sized against the smallest common visible viewport (iPhone SE with Safari's
+   bars, 375x553): one 12px rhythm between sections, 16px inside them. */
+@media(max-width:700px){
+.header{padding:0 16px}
+.main{padding:4px 16px 24px}
+.score,.foodRecommendations,.empty{padding:16px;border-radius:var(--r-m)}
+.chart{height:180px;margin-top:8px}
+.linkArrow{width:36px;height:36px}
+.sectionHeading,.foodHeading{min-height:36px}.sectionHeading .textLink,.foodHeading .textLink{margin-block:-4px;padding-left:8px}
+.detection{margin-top:12px;scroll-margin-top:8px}
+.results,.group{margin-top:24px}
+.group{scroll-margin-top:8px}
+.groupHeading{gap:10px;margin-bottom:10px}
+.groupIcon{width:26px;height:26px}
+.cards,.normalCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.result{padding:12px 14px}
+.result h4{font-size:var(--t-ui);line-height:1.35}.resultMark{width:22px;height:22px}.resultTop .resultMark{top:-1px}
+.value{margin-bottom:2px;padding-top:8px;font-size:var(--t-h3)}
+.value span,.range{font-size:var(--t-caption)}
+.resultRevealCollapsed{max-height:204px}.resultRevealCollapsed .disclosure,.foodRevealCollapsed .foodDisclosure{min-height:96px}
+.disclosure,.foodDisclosure{padding-top:10px}
+.foodRecommendations{margin-top:24px;scroll-margin-top:8px}
+.foodHeading{margin-bottom:12px}
+.foodLinkText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.foodList{grid-template-columns:1fr;gap:0;overflow:hidden;border-radius:var(--r-s);background:var(--white)}
+.foodList li{min-height:50px;padding:0 14px;border-radius:0}.foodList li+li{border-top:1px solid var(--line)}
+.foodList .foodLead,.foodList li:last-child{grid-column:auto}.foodList .foodLead{min-height:58px}
+.foodRevealCollapsed{max-height:286px}
+.foodContext{margin-top:12px}
+.foodCategories{gap:10px}.foodCategory{padding:14px 14px 4px;border-radius:var(--r-s)}.foodCategory li{grid-template-columns:24px 1fr;min-height:44px}
+.tools{margin-top:12px}
+.toolLinks{grid-template-columns:1fr;gap:0;overflow:hidden;border-radius:var(--r-m);background:var(--paper)}
+.toolLinks>a{display:flex;min-height:58px;align-items:center;gap:14px;padding:0 16px;border-radius:0}.toolLinks>a>div{flex:1;font-size:var(--t-body)}
+.toolLinks>a+a::before{content:"";position:absolute;inset:0 16px auto 52px;height:1px;background:var(--line)}.toolLinks>a{position:relative}
+.footer{margin-top:16px}
+}
+@media(max-width:359px){.result{padding-inline:12px}.result h4{font-size:var(--t-caption)}.resultMark{width:20px;height:20px}.high h4::before,.low h4::before{width:23px}}
+@media(max-width:440px){.foodCategories{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){@keyframes dataReveal{from{opacity:0}}}

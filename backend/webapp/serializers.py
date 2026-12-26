@@ -22,15 +22,41 @@ class UserSerializer(serializers.ModelSerializer):
         return User.objects.create_user(**validated_data)
     
 
+class CachedPrimaryKeyRelatedField(serializers.PrimaryKeyRelatedField):
+    # Looks each id up once per request instead of once per row
+    def to_internal_value(self, data):
+        if not hasattr(self, '_objects'):
+            self._objects = {}
+        if type(data) is not int:
+            return super().to_internal_value(data)
+        if data not in self._objects:
+            self._objects[data] = super().to_internal_value(data)
+        return self._objects[data]
+
+
+class BiochemicalRelatedField(CachedPrimaryKeyRelatedField):
+    # Biochemicals are a small fixed list, so load them all in one query
+    def to_internal_value(self, data):
+        if not hasattr(self, '_objects'):
+            self._objects = self.get_queryset().in_bulk()
+        return super().to_internal_value(data)
+
+
+class BiometricsListSerializer(serializers.ListSerializer):
+    # One insert for all the rows
+    def create(self, validated_data):
+        return Biometrics.objects.bulk_create([Biometrics(**item) for item in validated_data])
+
+
 class BiometricsSerializer(serializers.ModelSerializer):
     health_weight = serializers.FloatField(
         write_only=True
     )
-    biochemical = serializers.PrimaryKeyRelatedField(
+    biochemical = BiochemicalRelatedField(
         queryset=Biochemical.objects.all(),
         write_only=True
     )
-    biometricsentry = serializers.PrimaryKeyRelatedField(
+    biometricsentry = CachedPrimaryKeyRelatedField(
         queryset=BiometricsEntry.objects.all(),
         write_only=True
     )
@@ -74,6 +100,7 @@ class BiometricsSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = Biometrics
+        list_serializer_class = BiometricsListSerializer
         fields = (
             'biochemical',        
             'biometricsentry',  
