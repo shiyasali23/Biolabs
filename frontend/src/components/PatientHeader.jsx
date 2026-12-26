@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { PencilLine, X } from "lucide-react";
 import { useUser } from "@/contexts/userContext";
-import { formatNumber } from "@/lib/clinical-display";
+import { formatNumber, formatDate } from "@/lib/clinical-display";
 import UserDataComponent from "./UserDataComponent";
 import styles from "./PatientHeader.module.css";
 
@@ -29,7 +29,7 @@ export default function PatientHeader() {
   const latestEntry = biometricsEntries?.length ? biometricsEntries.reduce((latest, entry) => entry.created_at > latest.created_at ? entry : latest) : null;
   const latestScore = healthScore?.length ? healthScore[healthScore.length - 1]?.health_score : null;
   const stats = [
-    ["Last result", latestEntry ? new Date(latestEntry.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—"],
+    ["Last result", latestEntry ? formatDate(latestEntry.created_at) : "—"],
     ["Health score", latestScore != null ? formatNumber(latestScore) : "—"],
   ];
 

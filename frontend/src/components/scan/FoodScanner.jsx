@@ -1,10 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { X, SwitchCamera, Pause, Play, ImagePlus, Camera, ScanLine, ShieldCheck } from "lucide-react";
+import { X, SwitchCamera, Pause, Play, ImagePlus, Camera } from "lucide-react";
+import { SignInCard } from "@/components/WorkspaceEntry";
 import { useUser } from "@/contexts/userContext";
-import { CLASSES, MODEL_CACHE, MODEL_MB, MODEL_URL, buildScores, isSure, createTracker, describe, groupCrowds, verdict, plural, TONE } from "./scan-utils";
+import { CLASSES, MODEL_CACHE, MODEL_MB, MODEL_URL, buildScores, bloatingOf, bloatingWord, isSure, createTracker, describe, groupCrowds, verdict, plural, TONE } from "./scan-utils";
 import { drawScene, hitTest } from "./scan-draw";
 import styles from "./FoodScanner.module.css";
 
@@ -25,12 +25,17 @@ function Ring({ score, tone, size = 44 }) {
   </svg>;
 }
 
+// "Bloating" and three blocks: green for low, green and orange for medium, all three for high.
+function Bloating({ value }) {
+  const word = bloatingWord(value), level = { low: 1, medium: 2, high: 3 }[word];
+  return <span className={styles.bloating} role="img" aria-label={`Bloating ${word}`}>Bloating{[1, 2, 3].map(n => <i key={n} data-on={n <= level || undefined} />)}</span>;
+}
+
 export default function FoodScanner() {
   const router = useRouter();
-  const { isLogined, isSample, loadDummyUserData, userDataLoading, foodsScore } = useUser();
+  const { isLogined, isSample, userDataLoading, foodsScore } = useUser();
   const allowed = isLogined || isSample;
   const scores = useMemo(() => buildScores(foodsScore), [foodsScore]);
-  const [sampleState, setSampleState] = useState("");
   const [model, setModel] = useState({ status: "idle", progress: 0, backend: "" });
   const [camera, setCamera] = useState({ status: "idle", message: "", facing: "environment", count: 0 });
   const [mode, setMode] = useState("camera");
@@ -50,17 +55,17 @@ export default function FoodScanner() {
 
   useEffect(() => { setDebug(new URLSearchParams(location.search).has("debug")); }, []);
 
-  // Worker and model: start loading as soon as the person may scan.
+  // Worker and model: start loading as soon as the person may scan. If it fails, it tries once more on one processor core.
   useEffect(() => {
     if (!allowed) return;
     const state = live.current;
-    const worker = new Worker("/scan-worker.js");
+    const worker = new Worker("/scan-worker.js?v=2");
     state.worker = worker;
     setModel({ status: "loading", progress: 0, backend: "" });
     worker.onmessage = ({ data }) => {
       if (data.type === "progress") setModel(m => ({ ...m, progress: data.value }));
       else if (data.type === "ready") setModel({ status: "ready", progress: 1, backend: data.backend });
-      else if (data.type === "error") { state.busy = false; if (data.stage === "init") setModel({ status: "error", progress: 0, backend: "" }); }
+      else if (data.type === "error") { state.busy = false; if (data.stage === "init") { if (attempt === 0) setAttempt(1); else setModel({ status: "error", progress: 0, backend: "" }); } }
       else if (data.type === "result") {
         state.busy = false;
         const still = data.id < 0;
@@ -72,7 +77,7 @@ export default function FoodScanner() {
         state.lastMs = data.ms;
       }
     };
-    worker.postMessage({ type: "init", url: MODEL_URL, cacheName: MODEL_CACHE, classCount: CLASSES.length });
+    worker.postMessage({ type: "init", url: MODEL_URL, cacheName: MODEL_CACHE, classCount: CLASSES.length, oneThread: attempt > 0 });
     return () => { worker.terminate(); state.worker = null; state.busy = false; };
   }, [allowed, attempt]);
 
@@ -215,23 +220,11 @@ export default function FoodScanner() {
 
   const togglePause = () => { const video = videoRef.current; if (paused) { video?.play(); setPaused(false); } else { video?.pause(); setPaused(true); } };
   const close = () => { stopCamera(); if (window.history.length > 1) router.back(); else router.push("/"); };
-  const trySample = async () => { setSampleState("loading"); try { if (!await loadDummyUserData()) throw new Error(); setSampleState(""); } catch { setSampleState("error"); } };
 
   if (userDataLoading) return <main className={styles.page} aria-busy="true" />;
 
   if (!allowed) return <main className={`${styles.page} ${styles.gatePage}`}>
-    <section className={styles.gate} aria-labelledby="scan-gate-title">
-      <button className={styles.gateClose} onClick={close} aria-label="Close scanner"><X size={20} /></button>
-      <span className={styles.gateIcon} aria-hidden="true"><ScanLine size={26} /></span>
-      <h1 id="scan-gate-title">Scan food with your camera</h1>
-      <p>Point your phone at food. Each one gets a score out of 100, based on your own health results.</p>
-      <div className={styles.gateActions}>
-        <Link className={styles.primary} href="/sign-in?next=%2Fscan">Sign in</Link>
-        <button className={styles.secondary} onClick={trySample} disabled={sampleState === "loading"}>{sampleState === "loading" ? "Loading sample…" : "Try with sample data"}</button>
-      </div>
-      {sampleState === "error" && <p className={styles.gateError} role="alert">The sample could not be loaded. Try again.</p>}
-      <p className={styles.gateNote}><ShieldCheck size={15} aria-hidden="true" />Runs on your phone. Your camera video is never uploaded.</p>
-    </section>
+    <SignInCard next="/scan" onClose={close} />
   </main>;
 
   const loading = model.status === "loading" || model.status === "idle";
@@ -283,8 +276,8 @@ export default function FoodScanner() {
         {action("small")}
       </div>
       <ul className={styles.list}>
-        {tray.map(item => <li key={item.label}><button className={styles.row} onClick={() => setSelected({ ...item })} aria-label={item.sure && item.score !== null ? `${item.label}, ${item.score} out of 100, ${verdict(item.score).word}` : `Maybe ${item.label}, details`}>
-          <span className={styles.rowName}>{plural(item.label)}{item.sure ? "" : "?"}</span>
+        {tray.map(item => <li key={item.label}><button className={styles.row} onClick={() => setSelected({ ...item })} aria-label={(item.sure && item.score !== null ? `${item.label}, ${item.score} out of 100, ${verdict(item.score).word}` : `Maybe ${item.label}, details`) + (item.sure && item.bloating !== null ? `, bloating ${bloatingWord(item.bloating)}` : "")}>
+          <span className={styles.rowText}><span className={styles.rowName}>{plural(item.label)}{item.sure ? "" : "?"}</span>{item.sure && item.bloating !== null && <Bloating value={item.bloating} />}</span>
           <span className={styles.rowVerdict} style={{ color: item.sure && item.score !== null ? TONE[item.tone] : undefined }}>{item.sure && item.score !== null ? verdict(item.score).word : item.kind === "group" ? "Pick one" : "Not sure"}</span>
           <Ring score={item.sure ? item.score : null} tone={item.sure ? item.tone : "none"} size={40} />
         </button></li>)}
@@ -297,18 +290,18 @@ export default function FoodScanner() {
         <button ref={sheetCloseRef} className={styles.sheetClose} onClick={() => setSelected(null)} aria-label="Close details"><X size={18} /></button>
         {sheetFood && <>
           <div className={styles.sheetHead}><Ring score={sheetFood.score} tone={sheetFood.tone} size={64} /><div><h2 id="scan-sheet-title">{sheetFood.label}</h2>
-            {sheetFood.score !== null ? <p className={styles.verdict} data-tone={sheetFood.tone}>{verdict(sheetFood.score).word}</p> : <p className={styles.verdict}>No score yet</p>}</div></div>
+            {sheetFood.score !== null ? <p className={styles.verdict} data-tone={sheetFood.tone}>{verdict(sheetFood.score).word}</p> : <p className={styles.verdict}>No score yet</p>}{sheetFood.bloating !== null && <Bloating value={sheetFood.bloating} />}</div></div>
           {sheetFood.info && <p>{sheetFood.score} out of 100. {sheetFood.label} is better for you than {sheetFood.info.total - sheetFood.info.rank} of your {sheetFood.info.total} foods.</p>}
         </>}
         {selected.kind === "group" && <>
           <h2 id="scan-sheet-title">{selected.label}</h2>
           <p>These look the same on camera. Which one is it?</p>
           <ul className={styles.options}>{selected.foods.map(name => { const info = scores.get(name); const tone = info ? verdict(info.score).tone : "none"; return <li key={name}>
-            <button onClick={() => setSelected({ id: selected.id, label: name, kind: "food", foods: [name], score: info?.score ?? null, info, tone, conf: selected.conf, sure: selected.sure })}>
+            <button onClick={() => setSelected({ id: selected.id, label: name, kind: "food", foods: [name], bloating: bloatingOf([name]), score: info?.score ?? null, info, tone, conf: selected.conf, sure: selected.sure })}>
               <Ring score={info?.score ?? null} tone={tone} size={36} /><span>{name}</span>{info && <em data-tone={tone}>{verdict(info.score).word}</em>}
             </button></li>; })}</ul>
         </>}
-        {selected.kind === "other" && <><h2 id="scan-sheet-title">{selected.label}</h2><p>This food is not in your food list yet, so it has no score.</p></>}
+        {selected.kind === "other" && <><h2 id="scan-sheet-title">{selected.label}</h2><p>This food is not in your food list yet, so it has no score.</p>{selected.bloating !== null && <Bloating value={selected.bloating} />}</>}
         {!selected.sure && <p className={styles.unsure}>Not fully sure this is {selected.label.toLowerCase()}. Check the shelf label to be safe.</p>}
       </section>
     </div>}

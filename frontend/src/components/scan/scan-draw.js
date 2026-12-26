@@ -1,6 +1,6 @@
 import { TONE, describe, isSure } from "./scan-utils";
 
-const INK = "rgba(8,18,44,0.78)";
+const INK = "rgba(8,26,21,0.82)", BLOAT_RED = "#ff8b94";
 const maskCanvases = new WeakMap();
 
 // Turns a soft 0..255 mask into a small tinted image once, then reuses it every frame.
@@ -33,7 +33,7 @@ function ring(ctx, x, y, radius, score, color, text) {
     ctx.beginPath(); ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.02, score / 100)); ctx.strokeStyle = color; ctx.stroke();
   }
   ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = `700 ${radius > 14 ? 12 : 11}px ${ctx.fontFamily}`;
+  ctx.font = `700 ${radius > 14 ? 13 : 12}px ${ctx.fontFamily}`;
   ctx.fillText(text, x, y + 0.5);
 }
 
@@ -48,15 +48,22 @@ function brackets(ctx, x1, y1, x2, y2, color) {
   ctx.stroke();
 }
 
-function pill(ctx, x, y, text, maxRight, taken) {
-  ctx.font = `600 12.5px ${ctx.fontFamily}`;
-  const w = ctx.measureText(text).width + 18, h = 24;
-  const left = Math.min(x, maxRight - w - 4);
+// The name tag, beside the ring, or under it when the screen ends there. A note ("Bloating") goes on a second line under the name;
+// if there is no room for both, the name stays.
+function pill(ctx, cx, cy, radius, text, maxRight, taken, note) {
+  const nameFont = `600 14px ${ctx.fontFamily}`, noteFont = `600 13px ${ctx.fontFamily}`;
+  ctx.font = noteFont;
+  const noteWidth = note ? ctx.measureText(note).width : 0;
+  ctx.font = nameFont;
+  const w = Math.max(ctx.measureText(text).width, noteWidth) + 20, h = note ? 44 : 26;
+  const beside = cx + radius + 8, fits = beside + w <= maxRight - 4;
+  const left = fits ? beside : Math.min(cx - radius - 3, maxRight - w - 4), y = fits ? cy : cy + radius + 7 + h / 2;
   const rect = [left, y - h / 2, left + w, y + h / 2];
-  if (taken.some(r => rect[0] < r[2] && r[0] < rect[2] && rect[1] < r[3] && r[1] < rect[3])) return;
+  if (taken.some(r => rect[0] < r[2] && r[0] < rect[2] && rect[1] < r[3] && r[1] < rect[3])) { if (note) pill(ctx, cx, cy, radius, text, maxRight, taken); return; }
   taken.push(rect);
-  ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(left, y - h / 2, w, h, h / 2); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(text, left + 9, y + 0.5);
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(left, y - h / 2, w, h, 13); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(text, left + 10, y + (note ? -8.5 : 0.5));
+  if (note) { ctx.font = noteFont; ctx.fillStyle = BLOAT_RED; ctx.fillText(note, left + 10, y + 10); }
 }
 
 // Draws every visible food: soft outline fill, corner brackets, a score ring and the name.
@@ -94,7 +101,7 @@ export function drawScene(ctx, items, view, scores, selectedId) {
     taken.push(spot);
     ring(ctx, cx, cy, radius, score, color, score !== null ? String(score) : info.kind === "other" && sure ? "·" : "?");
     const name = `${info.label}${sure ? "" : "?"}`;
-    if (index < 6 && !small) pill(ctx, cx + radius + 8, cy, name, width / view.dpr, taken);
+    if (index < 6 && !small) pill(ctx, cx, cy, radius, name, width / view.dpr, taken, sure && info.bloating > 0.66 ? "Bloating" : "");
   });
   ctx.globalAlpha = 1;
 }

@@ -2,11 +2,15 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import cellOrb from "../../public/images/biolabs/biolabs-cell-orb.webp";
+import cellOrb from "../../public/images/biolabs/biolabs-cell-orb-hd.webp";
+import { startLivingCell } from "./living-cell";
 
 export default function HeroOrb() {
   const artworkRef = useRef(null);
+  const imageRef = useRef(null), canvasRef = useRef(null), cellRef = useRef(null);
   const [isVisible, setIsVisible] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  const [mode, setMode] = useState("waiting"); // waiting, living, or still when the device cannot or should not animate
 
   useEffect(() => {
     const artwork = artworkRef.current;
@@ -21,6 +25,36 @@ export default function HeroOrb() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => { if (imageRef.current?.complete && imageRef.current.naturalWidth) setLoaded(true); }, []);
+
+  // The still picture shows first. Once the page is ready, the full size picture loads and the living cell takes over.
+  // People who ask for less motion, and devices that cannot draw it, keep the still picture with its drawn rings.
+  useEffect(() => {
+    if (!loaded) return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setMode("still"); return undefined; }
+    let gone = false;
+    const begin = picture => {
+      if (gone) return;
+      const cell = startLivingCell(canvasRef.current, picture);
+      cellRef.current = cell;
+      if (process.env.NODE_ENV === "development") window.__cell = cell;
+      setMode(cell ? "living" : "still");
+    };
+    if (navigator.connection?.saveData) begin(imageRef.current);
+    else {
+      const full = new window.Image();
+      // Where the cell is small (phones), the picture that is already loaded has every detail the screen can show.
+      const small = canvasRef.current.parentElement.offsetWidth * Math.min(3, window.devicePixelRatio || 1) < 800;
+      full.src = small ? imageRef.current.currentSrc : cellOrb.src;
+      full.decode().then(() => begin(full), () => begin(imageRef.current));
+    }
+    return () => { gone = true; cellRef.current?.destroy(); cellRef.current = null; };
+  }, [loaded]);
+
+  useEffect(() => {
+    if (isVisible) cellRef.current?.play(); else cellRef.current?.stop();
+  }, [isVisible, mode]);
+
   return (
     <figure
       ref={artworkRef}
@@ -28,15 +62,7 @@ export default function HeroOrb() {
     >
       <span className="bio-grid-field" aria-hidden="true" />
 
-      <span className="bio-orbit bio-orbit-teal" aria-hidden="true">
-        <i><b /></i>
-      </span>
-      <span className="bio-orbit bio-orbit-gold" aria-hidden="true">
-        <i><b /></i>
-      </span>
-      <span className="bio-orbit bio-orbit-violet" aria-hidden="true">
-        <i><b /></i>
-      </span>
+      {mode === "still" && ["teal", "gold", "violet"].map(name => <span className={`bio-orbit bio-orbit-${name}`} key={name} aria-hidden="true"><i><b /></i></span>)}
 
       <span className="bio-orbit-field" aria-hidden="true" />
 
@@ -86,12 +112,15 @@ export default function HeroOrb() {
 
       <div className="restored-cell-frame">
         <Image
+          ref={imageRef}
+          onLoad={() => setLoaded(true)}
           src={cellOrb}
           alt="A microscopy-inspired biological cell with membranes, vesicles, and connected internal structures."
           priority
           fetchPriority="high"
-          sizes="(max-width: 560px) 52vw, (max-width: 820px) 56vw, 500px"
+          sizes="(max-width: 820px) 64vw, 500px"
         />
+        <canvas ref={canvasRef} aria-hidden="true" />
       </div>
     </figure>
   );

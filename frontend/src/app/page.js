@@ -12,19 +12,19 @@ const values = [
 
 export default function Home() {
   return (
-    <main className="bio-page home-landing home-restored overflow-hidden">
+    <main className="bio-page home-landing overflow-hidden">
       <section className="restored-hero" aria-labelledby="home-hero-title">
         <div className="bio-container restored-hero-layout">
           <div className="restored-hero-copy">
             <h1 id="home-hero-title">
-              {["Connecting", "Biology And", "Machines."].map((line, index) => <span className="hero-line" key={line} style={{ "--line": index }}><span>{line}</span></span>)}
+              {["Connecting", "Biology And", "Machines"].map((line, index) => <span className="hero-line" key={line} style={{ "--line": index }}><span>{line}</span></span>)}
             </h1>
-            <p className="restored-hero-subtitle">Personalized Health &amp; Biotech</p>
+            <p className="restored-hero-subtitle">Personalized Health &amp;&nbsp;Biotech</p>
             <WorkspaceEntry className="restored-try">
-              <span>Your Health</span>
               <span className="restored-try-icon" aria-hidden="true">
                 <ArrowRight size={17} strokeWidth={1.7} />
               </span>
+              <span>Your Health</span>
             </WorkspaceEntry>
           </div>
 

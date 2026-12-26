@@ -31,7 +31,7 @@ const FoodNutrientList = ({ itemsArray, selectedItem, handleSelectedItem, isFood
   }, [categorizedItems, selectedItem, groupByCategory]);
 
   return (
-    <div className="w-full bg-white">
+    <div className="w-full">
       <Accordion 
         type="single" 
         defaultValue={defaultAccordionValue} 
@@ -41,7 +41,7 @@ const FoodNutrientList = ({ itemsArray, selectedItem, handleSelectedItem, isFood
       >
         {Object.entries(categorizedItems).map(([category, items]) => (
           <AccordionItem key={category} value={category}>
-            <AccordionTrigger className="w-full px-0 py-3 text-left text-[15px] font-medium hover:no-underline">
+            <AccordionTrigger className="min-h-[52px] w-full px-0 py-3 text-left font-[family-name:var(--font-text)] text-base font-medium hover:no-underline">
               {headingCase(category)}
             </AccordionTrigger>
             <AccordionContent className={isFood ? "grid grid-cols-1 gap-1 px-0 sm:grid-cols-2" : "flex flex-col gap-1 px-0"}>
@@ -50,8 +50,8 @@ const FoodNutrientList = ({ itemsArray, selectedItem, handleSelectedItem, isFood
                   type="button"
                   onClick={() => handleSelectedItem(item, isFood)}
                   key={item}
-                  className={`w-full rounded-md border px-3 py-2 text-left text-sm font-medium transition ${
-                    item === selectedItem ? "border-[var(--biolabs-teal)] bg-[var(--biolabs-aqua)] text-[var(--biolabs-teal-dark)]" : "border-transparent hover:bg-[var(--biolabs-porcelain)]"
+                  className={`min-h-11 w-full rounded-[var(--r-s)] px-3 py-2 text-left text-sm transition-colors ${
+                    item === selectedItem ? "bg-[var(--teal)] text-white" : "hover:bg-[var(--paper-2)]"
                   }`}
                 >
                   {item}

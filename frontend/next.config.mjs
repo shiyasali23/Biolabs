@@ -38,6 +38,9 @@ export default {
               "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version",
           },
           { key: "Access-Control-Allow-Credentials", value: "true" },
+          // These two let the food scanner use several processor cores (about 3x faster on iPhone).
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
         ],
       },
     ];

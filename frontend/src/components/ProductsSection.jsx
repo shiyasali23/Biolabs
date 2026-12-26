@@ -8,7 +8,7 @@ import foldMolecule from "../../public/images/biolabs/fold-molecular-dark.webp";
 import eplimoClosed from "../../public/images/biolabs/eplimo-kit-closed.webp";
 import eplimoOpen from "../../public/images/biolabs/eplimo-kit-open.webp";
 
-function ProductCard({ id, tone, audience, title, description, action, destination, index = 0 }) {
+function ProductCard({ id, tone, audience, title, description, action, next, index = 0 }) {
   return (
     <article className={`${styles.card} ${tone}`} aria-labelledby={id} data-reveal style={{ "--reveal-index": index }}>
       <p className={styles.audience}>{audience}</p>
@@ -17,7 +17,7 @@ function ProductCard({ id, tone, audience, title, description, action, destinati
           <h3 id={id}>{title}</h3>
           <p className={styles.description}>{description}</p>
         </div>
-        <WorkspaceEntry className={styles.cardAction} destination={destination}>
+        <WorkspaceEntry className={styles.cardAction} next={next}>
           <span>{action}</span>
           <span className={styles.cardArrow} aria-hidden="true"><ArrowRight size={18} strokeWidth={1.6} /></span>
         </WorkspaceEntry>
@@ -62,10 +62,10 @@ export default function ProductsSection() {
 
           <div className={styles.productRow}>
             <ProductCard id="clinical-product-title" tone={styles.clinical} audience="AI-Integrated CRM For Clinics & Laboratories"
-              title="Clinical Workspace" description="Millions of data points, connected. Analytics built on your clinical data."
-              action="Create a workspace" destination="/workspace/analytics" index={0} />
+              title="Clinical Workspace" description={"Millions of data points, connected. Analytics built on your clinical\u00a0data."}
+              action="Create a workspace" next="/workspace/analytics" index={0} />
             <ProductCard id="health-product-title" tone={styles.health} audience="For Individuals"
-              title="Personalized Health" description="Your measurements and health trends, in focus."
+              title="Personalized Health" description={"Your measurements and health trends, in\u00a0focus."}
               action="Your Health" index={1} />
           </div>
 
@@ -73,17 +73,16 @@ export default function ProductsSection() {
             <div className={styles.eplimoGallery}>
               <figure className={styles.eplimoShot}>
                 <Image src={eplimoClosed} alt="The EPLIMO kit box, closed, with its embossed wordmark."
-                  fill quality={75} sizes="(max-width: 1023px) 22vw, 280px" />
+                  fill quality={75} sizes="(max-width: 700px) 45vw, (max-width: 1023px) 22vw, 280px" />
               </figure>
               <figure className={styles.eplimoShot}>
                 <Image src={eplimoOpen} alt="The EPLIMO kit opened, showing the saliva collection tube and sealed envelope."
-                  fill quality={75} sizes="(max-width: 1023px) 22vw, 280px" />
+                  fill quality={75} sizes="(max-width: 700px) 45vw, (max-width: 1023px) 22vw, 280px" />
               </figure>
             </div>
             <div className={styles.eplimoBody}>
               <p className={styles.audience}>At-Home DNA Kit</p>
               <h3 id="eplimo-product-title" className={styles.eplimoStatement}><span className="sr-only">EPLIMO: </span>Decode Your DNA.<br /><span className={styles.eplimoStatementSoft}>Manage Your Triggers.</span></h3>
-              <p className={styles.eplimoLead}>One saliva sample. A lifetime of insight.</p>
               <ol className={styles.eplimoFlow} aria-label="How it works">
                 {eplimoFlow.map((step, index) => (
                   <li key={step}><span>{String(index + 1).padStart(2, "0")}</span><strong>{step}</strong></li>

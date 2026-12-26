@@ -25,12 +25,12 @@ const releases = [
 export default function AboutUs({ isLogined }) {
   return (
     <div className="bio-container pb-24 pt-10 sm:pb-28 sm:pt-16">
-      <section className="grid gap-10 border-b pb-16 lg:grid-cols-[.72fr_1.28fr] lg:gap-24 lg:pb-24" aria-labelledby="about-biolabs-heading">
+      <section className="grid gap-6 pb-12 lg:grid-cols-[.8fr_1.2fr] lg:gap-20 lg:pb-20" aria-labelledby="about-biolabs-heading">
         <div>
           <p className="bio-eyebrow">About Biolabs</p>
-          <h1 id="about-biolabs-heading" className="bio-title max-w-lg">Built To Help People Understand And Protect Their Health.</h1>
+          <h1 id="about-biolabs-heading" className="bio-title">Built To Help People Understand And Protect Their Health.</h1>
         </div>
-        <div className="space-y-6 text-lg leading-8 text-[var(--biolabs-slate)]">
+        <div className="max-w-[42rem] bio-body space-y-5">
           <p>Biolabs was founded on October 4, 2024, with a clear purpose: to help keep people healthy through understandable, connected clinical intelligence.</p>
           <p>The platform is built on advanced technology and informed by medical expertise. It brings biochemical analysis, clinical records, disease-detection tools, nutrition information, and personalized intelligence into one coherent health workspace.</p>
           <p>Its architecture is designed to serve individuals as well as hospitals, laboratories, healthcare providers, and other institutions that can contribute to a more connected health ecosystem.</p>
@@ -38,67 +38,65 @@ export default function AboutUs({ isLogined }) {
         </div>
       </section>
 
-      <section data-reveal className="grid gap-8 border-y bg-[var(--biolabs-porcelain)] px-5 py-10 sm:px-10 sm:py-16 lg:grid-cols-[.72fr_1.28fr] lg:gap-24 lg:px-14" aria-labelledby="vision-heading">
+      <section data-reveal className="grid gap-6 bg-[var(--aqua-2)] rounded-[var(--r-l)] p-5 pb-7 sm:p-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-20 lg:p-14" aria-labelledby="vision-heading">
         <div>
-          <span className="grid h-12 w-12 place-items-center rounded-lg bg-white text-[var(--biolabs-teal)]"><Globe2 aria-hidden="true" size={22} /></span>
-          <p className="bio-eyebrow !mb-3 mt-7">Our Vision</p>
-          <h2 id="vision-heading" className="text-3xl font-medium tracking-[-.035em]">Essential Health Insight Should Not Depend On Geography Or Income.</h2>
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--aqua)] text-[var(--teal)]"><Globe2 aria-hidden="true" size={22} /></span>
+          <p className="bio-eyebrow !mb-2 mt-6">Our Vision</p>
+          <h2 id="vision-heading" className="bio-heading">Essential Health Insight Should Not Depend On Geography Or Income.</h2>
         </div>
-        <div className="space-y-6 self-center text-lg leading-8 text-[var(--biolabs-slate)]">
+        <div className="max-w-[42rem] bio-body space-y-5">
           <p>Health is one of the most valuable parts of a human life. Our vision is a world where every individual, regardless of location, has access to essential tools and resources for maintaining their wellbeing.</p>
           <p>We want to reduce barriers for communities in remote regions with limited healthcare facilities by providing useful medical insight without creating additional financial strain. Geographic isolation and economic constraints should not prevent anyone from pursuing their fullest health potential.</p>
         </div>
       </section>
 
-      <section className="py-16 sm:py-24" aria-labelledby="capabilities-heading">
+      <section className="py-14 sm:py-24" aria-labelledby="capabilities-heading">
         <div className="max-w-2xl" data-reveal>
           <p className="bio-eyebrow">What Biolabs Is Capable Of</p>
-          <h2 id="capabilities-heading" className="bio-title">Intelligence For Personal Care And The Wider Healthcare System.</h2>
+          <h2 id="capabilities-heading" className="bio-heading">Intelligence For Personal Care And The Wider Healthcare System.</h2>
         </div>
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <article className="bio-card p-5 sm:p-9" data-reveal style={{ "--reveal-index": 0 }}>
-            <span className="grid h-12 w-12 place-items-center rounded-lg bg-[var(--biolabs-aqua)] text-[var(--biolabs-teal)]"><Stethoscope aria-hidden="true" size={22} /></span>
-            <h3 className="mt-7 text-2xl font-medium tracking-[-.025em]">Personalized And Provider-Connected Care</h3>
-            <p className="mt-5 text-base leading-7 text-[var(--biolabs-slate)]">Biolabs can work as a personalized health assistant shaped around each user. It can also connect with healthcare providers such as hospitals and laboratories, learn from local health patterns, and give doctors, nurses, and other professionals clearer context for treatment and diagnostic workflows.</p>
+        <div className="mt-7 grid gap-3 sm:mt-10 lg:grid-cols-2">
+          <article className="bio-panel p-5 pb-6 sm:p-9" data-reveal style={{ "--reveal-index": 0 }}>
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--sage)]"><Stethoscope aria-hidden="true" size={22} /></span>
+            <h3 className="bio-subtitle mt-6">Personalized And Provider-Connected Care</h3>
+            <p className="bio-body mt-3">Biolabs can work as a personalized health assistant shaped around each user. It can also connect with healthcare providers such as hospitals and laboratories, learn from local health patterns, and give doctors, nurses, and other professionals clearer context for treatment and diagnostic workflows.</p>
           </article>
-          <article className="bio-card p-5 sm:p-9" data-reveal style={{ "--reveal-index": 1 }}>
-            <span className="grid h-12 w-12 place-items-center rounded-lg bg-[var(--biolabs-aqua)] text-[var(--biolabs-teal)]"><Network aria-hidden="true" size={22} /></span>
-            <h3 className="mt-7 text-2xl font-medium tracking-[-.025em]">A Connected Global Health Foundation</h3>
-            <p className="mt-5 text-base leading-7 text-[var(--biolabs-slate)]">Connecting healthcare information worldwide can bring knowledge under one umbrella. That foundation can reveal emerging health trends, guide medication development and delivery, identify regions with healthcare-worker shortages, and expose gaps in medical equipment or pharmaceutical availability.</p>
+          <article className="bio-panel !bg-[var(--cream)] p-5 pb-6 sm:p-9" data-reveal style={{ "--reveal-index": 1 }}>
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-[#ece2c4] text-[var(--gold-ink)]"><Network aria-hidden="true" size={22} /></span>
+            <h3 className="bio-subtitle mt-6">A Connected Global Health Foundation</h3>
+            <p className="bio-body mt-3">Connecting healthcare information worldwide can bring knowledge under one umbrella. That foundation can reveal emerging health trends, guide medication development and delivery, identify regions with healthcare-worker shortages, and expose gaps in medical equipment or pharmaceutical availability.</p>
           </article>
         </div>
       </section>
 
-      <section data-reveal className="grid gap-6 border bg-white p-5 sm:p-10 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-8" aria-labelledby="responsibility-heading">
-        <span className="grid h-14 w-14 place-items-center rounded-lg bg-[var(--biolabs-aqua)] text-[var(--biolabs-teal)]"><HeartPulse aria-hidden="true" size={25} /></span>
-        <div><p className="bio-eyebrow !mb-2">Clinical Responsibility</p><h2 id="responsibility-heading" className="text-2xl font-medium">Decision Support, With Professional Judgment Kept At The Center.</h2><p className="bio-body mt-3 max-w-4xl">Biolabs is designed to reduce fragmentation and support more informed decisions. It does not replace qualified medical professionals, independent clinical judgment, or appropriate medical care.</p></div>
+      <section data-reveal className="grid gap-6 rounded-[var(--r-l)] bg-[var(--forest)] p-5 pb-7 text-white sm:p-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-20 lg:p-14" aria-labelledby="responsibility-heading">
+        <div><span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--sage-2)] text-[var(--forest)]"><HeartPulse aria-hidden="true" size={22} /></span><p className="bio-eyebrow !mb-2 mt-6 !text-[var(--lagoon)]">Clinical Responsibility</p><h2 id="responsibility-heading" className="bio-heading">Decision Support, With Professional Judgment Kept At The Center.</h2></div><div><p className="bio-body max-w-[42rem] !text-[var(--sage-2)]">Biolabs is designed to reduce fragmentation and support more informed decisions. It does not replace qualified medical professionals, independent clinical judgment, or appropriate medical care.</p></div>
       </section>
-      <section className="py-16 sm:py-24" aria-labelledby="release-notes-heading">
-        <div className="mb-10 max-w-2xl" data-reveal>
+      <section className="pt-14 sm:pt-24" aria-labelledby="release-notes-heading">
+        <div className="mb-8 max-w-2xl" data-reveal>
           <p className="bio-eyebrow">Release Notes</p>
-          <h2 id="release-notes-heading" className="bio-title">How The Platform Has Evolved.</h2>
-          <p className="bio-body mt-5">Each release expands the clinical information Biolabs can organize, analyze, and make easier to understand.</p>
+          <h2 id="release-notes-heading" className="bio-heading">How The Platform Has Evolved.</h2>
+          <p className="bio-body mt-3">Each release expands the clinical information Biolabs can organize, analyze, and make easier to understand.</p>
         </div>
 
-        <div className="space-y-5">
+        <div>
           {releases.map((release) => (
-            <article key={release.version} className="bio-card overflow-hidden" data-reveal>
-              <header className="flex flex-col gap-5 border-b bg-[var(--biolabs-mist)] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-                <div className="flex items-center gap-5">
-                  <span className="font-mono text-xs font-semibold text-[var(--biolabs-teal)]">{release.date}</span>
-                  <span className="h-5 w-px bg-[var(--biolabs-cloud)]" aria-hidden="true" />
-                  <h3 className="text-xl font-medium">{release.version}</h3>
+            <article key={release.version} className="border-t pb-10 pt-6 sm:pb-14" data-reveal>
+              <header className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-baseline gap-x-4">
+                  <h3 className="bio-subtitle tabular-nums">{release.version}</h3>
+                  <span className="text-sm text-[var(--ink-3)]">{release.date}</span>
                 </div>
                 <span className={release.status === "Released" ? "bio-status-normal" : "bio-status-warning"}>{release.status}</span>
               </header>
-              <div className="grid border-t divide-y bg-white md:grid-cols-2">
+              <div className="mt-5 grid gap-x-16 gap-y-6 md:grid-cols-2">
                 {release.indices.map((serviceIndex) => {
                   const service = services[serviceIndex];
                   if (!service) return null;
                   return (
-                    <div key={serviceIndex} className="bg-white p-5 sm:p-7">
-                      <p className="text-lg font-semibold text-[var(--biolabs-ink)]">{service[0]}</p>
-                      <p className="mt-3 text-sm leading-6 text-[var(--biolabs-slate)]">{service[1]}</p>
+                    <div key={serviceIndex} className="max-w-[34rem]">
+                      <p className="text-base font-semibold">{service[0]}</p>
+                      <p className="bio-body mt-1">{service[1]}</p>
                     </div>
                   );
                 })}

@@ -23,17 +23,30 @@ export const SURE = 0.55, SHOW = 0.35;
 const STRICT = new Set([14, 26, 61, 69, 139]);
 export const isSure = (item, sure = SURE) => item.conf >= (STRICT.has(item.cls) ? 0.75 : sure);
 
-export const TONE = { good: "#2fd3a8", fair: "#ffc34d", poor: "#ff7a85", none: "#e4e9ec" };
+export const TONE = { good: "#2fd3a8", fair: "#ffc34d", poor: "#ff7a85", none: "#e4eccf" };
+
+// How likely a food is to bloat, the same for everyone. 0.33: a normal portion is fine. 0.66: a small portion is fine, a bigger one
+// can bloat. 1: even a small portion can bloat, or a health authority names it as a gas food. Mixed foods count their usual recipe.
+// Sources: Monash University FODMAP lists and tested serving sizes, NIDDK "gas in the digestive tract", NHS "bloating" (read 2026-12-25).
+const BLOATING = new Map(Object.entries({
+  0.33: "Blueberry, Orange, Lime, Mandarin Orange, Pineapple, Guava, Kiwi, Muskmelon, Spinach, Lettuce, Carrot, Radish, Potato, Yam, Pumpkin, Cucumber, Eggplant, Fennel, Chives, Basil, Cilantro, Parsley, Mint, Thyme, Rosemary, Oregano, Ginger, Turmeric, Horseradish, Chestnut, Walnut, Pumpkin Seed, Chia Seed, Flax Seed, Sesame Seed, Rice, Oats, Oatmeal, Millet, Popcorn, Salmon, Mackerel, Sardine, Tuna, Cod, Haddock, Tilapia, Halibut, Pollock, Shrimp, Crab, Oyster, Lobster, Mussel, Chicken, Beef, Lamb, Pork, Bacon, Ham, Egg, Butter, Ghee, Cheddar, Mozzarella, Almond Milk, Alfalfa Sprouts, Bean Sprouts, Broccoli Sprouts, Oyster Mushrooms, Mayonnaise, Lemon, Pomelo, Cranberry, Green beans, Chili pepper, Dill",
+  0.66: "Strawberry, Raspberry, Banana, Kale, Sweet Potato, Beet, Cassava, Butternut Squash, Zucchini, Tomato, Bell Pepper, Celery, Corn, Almond, Hazelnut, Pine Nut, Sunflower Seed, Cookies, Brownie, Cracker, Potato Chip, French Fries, Chicken Nugget, Taco, Sausage, Salami, Pepperoni, Beef Jerky, Greek Yogurt, Coffee, Tea, Lemonade, Ketchup, Grapefruit, Avocado, Pomegranate, Grape, Green onion",
+  1: "Apple, Pear, Mango, Peach, Plum, Apricot, Cherry, Watermelon, Broccoli, Cauliflower, Cabbage, Asparagus, Garlic, Onion, Pea, Lentil, Chickpea, Kidney Bean, Button Mushrooms, Shiitake Mushrooms, Portobello Mushrooms, Cashew, Pistachio, Wheat, Barley, Bread, Croissant, Pastry, Pie, Cake, Donut, Muffin, Pancake, Waffle, Cereal, Hamburger, Pizza, Whole Milk, Soy Milk, Yogurt, Ice Cream, Coca Cola, Pepsi, Beer, Salsa, Guacamole, Blackberry, Leek",
+}).flatMap(([value, names]) => names.split(", ").map(name => [name, Number(value)])));
+// Foods that look the same on camera only get a value when they all share it; otherwise the person picks the food first.
+export const bloatingOf = names => { const values = new Set(names.map(name => BLOATING.get(name) ?? null)); return values.size === 1 ? [...values][0] : null; };
+export const bloatingWord = value => value > 0.66 ? "high" : value > 0.33 ? "medium" : "low";
 
 // What a detected class means for this person: one food with a score, a group to pick from, or a food not in their list.
 export function describe(cls, scores) {
   const [label, foods] = CLASSES[cls] || ["Food", []];
+  const bloating = bloatingOf(foods.length ? foods : [label]);
   if (foods.length === 1) {
     const info = scores.get(foods[0]);
-    return { label, kind: "food", foods, score: info?.score ?? null, info, tone: info ? verdict(info.score).tone : "none" };
+    return { label, kind: "food", foods, bloating, score: info?.score ?? null, info, tone: info ? verdict(info.score).tone : "none" };
   }
-  if (foods.length > 1) return { label, kind: "group", foods, score: null, tone: "none" };
-  return { label, kind: "other", foods, score: null, tone: "none" };
+  if (foods.length > 1) return { label, kind: "group", foods, bloating, score: null, tone: "none" };
+  return { label, kind: "other", foods, bloating, score: null, tone: "none" };
 }
 
 const iou = (a, b) => {

@@ -13,35 +13,33 @@ import {
 } from "lucide-react";
 import { useUser } from "@/contexts/userContext";
 import { useIntelligence } from "@/contexts/intelligenceContext";
-import NoDataFound from "./NoDataFound";
+import WorkspaceEntry from "./WorkspaceEntry";
 import { openClinicalTool } from "./clinical-tools/navigation";
 
 const icons = [Microscope, Stethoscope, Apple, ChartNoAxesCombined, BrainCircuit, Database];
 const services = [
-  ["Disease Detection", "Review biochemical measurements with a selected prediction model."],
-  ["Diagnostics Center", "Explore symptom patterns with an informational assessment."],
-  ["Nutrition", "Curated food and nutrition recommendations."],
-  ["Analytics Platform", "Monitor health indicators and biochemical trends."],
-  ["Intelligence", "Explore records and health context with AI assistance."],
-  ["Vault", "Keep medical records and results together."],
+  ["Disease Detection", "Check your diabetes and liver risk."],
+  ["Diagnostics Center", "See what your symptoms may point to."],
+  ["Nutrition", "Foods ranked for your body."],
+  ["Analytics Platform", "Follow your health over time."],
+  ["Intelligence", "Ask AI about your health records."],
+  ["Vault", "All your medical records in one place."],
 ];
 
 export default function ServicesComponent() {
-  const { isLogined } = useUser();
+  const { isLogined, isSample } = useUser();
   const { openIntelligence } = useIntelligence();
   const router = useRouter();
-  const [noDataFoundModalOpen, setNoDataFoundModalOpen] = useState(false);
-  const [noDataFoundRoute, setNoDataFoundRoute] = useState(null);
+  const [entry, setEntry] = useState({ open: false, next: "/workspace/analytics" });
+  const enter = next => isLogined || isSample ? router.push(next) : setEntry({ open: true, next });
 
   const onServiceClick = (index, event) => {
     if (index === 0) openClinicalTool(router, "detection", event.currentTarget);
     else if (index === 1) openClinicalTool(router, "diagnosis", event.currentTarget);
     else if (index === 2) router.push("/workspace/food");
-    else if (index === 3 && isLogined) router.push("/workspace/analytics");
-    else if (index === 3) { setNoDataFoundRoute("analytics"); setNoDataFoundModalOpen(true); }
+    else if (index === 3) enter("/workspace/analytics");
     else if (index === 4) openIntelligence();
-    else if (index === 5 && isLogined) router.push("/workspace/vault");
-    else if (index === 5) { setNoDataFoundRoute("vault"); setNoDataFoundModalOpen(true); }
+    else if (index === 5) enter("/workspace/vault");
   };
 
   return (
@@ -64,7 +62,7 @@ export default function ServicesComponent() {
                 key={title}
               >
                 <span className="service-card-top">
-                  <span className="service-icon"><Icon size={25} strokeWidth={1.5} aria-hidden="true" /></span>
+                  <span className="service-icon"><Icon size={25} strokeWidth={1.7} aria-hidden="true" /></span>
                 </span>
                 <span className="service-card-body">
                   <strong>{title}</strong>
@@ -72,16 +70,14 @@ export default function ServicesComponent() {
                 </span>
                 <span className="service-card-footer">
                   <span>Explore {title === "Analytics Platform" ? "analytics" : title === "Diagnostics Center" ? "diagnostics" : title.toLowerCase()}</span>
-                  <span className="service-arrow" aria-hidden="true"><ArrowUpRight size={17} /></span>
+                  <span className="service-arrow" aria-hidden="true"><ArrowUpRight size={20} /></span>
                 </span>
               </button>
             );
           })}
         </div>
       </div>
-      {noDataFoundModalOpen && (
-        <NoDataFound isOpen onClose={() => setNoDataFoundModalOpen(false)} isModal route={noDataFoundRoute} />
-      )}
+      <WorkspaceEntry {...entry} onOpenChange={open => setEntry(current => ({ ...current, open }))} />
     </section>
   );
 }

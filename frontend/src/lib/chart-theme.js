@@ -1,18 +1,22 @@
+// The same values as the colours in globals.css (a canvas cannot read CSS variables).
 export const CHART_COLORS = Object.freeze({
-  white: "#FFFFFF",
-  ink: "#0B1739",
-  slate: "#536078",
-  muted: "#7D899C",
-  cloud: "#E4E9EC",
-  teal: "#087F7A",
-  tealDark: "#066762",
-  tealWash: "rgba(8, 127, 122, 0.08)",
-  success: "#187A55",
-  successFill: "rgba(24, 122, 85, 0.78)",
-  successWash: "rgba(24, 122, 85, 0.12)",
-  warning: "#9A6412",
-  warningFill: "rgba(154, 100, 18, 0.78)",
-  danger: "#B33A45",
-  dangerFill: "rgba(179, 58, 69, 0.78)",
-  dangerWash: "rgba(179, 58, 69, 0.12)",
+  white: "#fff",
+  line: "#066561",
+  ink: "#10241b",
+  slate: "#36463c",
+  muted: "#52625a",
+  cloud: "#dce4d6",
+  success: "#22a06b",
+  successWash: "rgb(34 160 107 / .16)",
+  low: "#4a86c8",
+  danger: "#dc5046",
+  dangerWash: "rgb(220 80 70 / .15)",
 });
+
+// Charts are drawn on a canvas, so they need the page font and text size set by hand.
+export function setChartText(Chart) {
+  if (typeof window === "undefined") return;
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = 13.5;
+  Chart.defaults.color = CHART_COLORS.slate;
+}

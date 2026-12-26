@@ -18,7 +18,7 @@ function stop(error) {
 function start() {
   if (ready) return ready;
   ready = new Promise((resolve, reject) => {
-    worker = new Worker("/scan-worker.js");
+    worker = new Worker("/scan-worker.js?v=2");
     const fail = message => { const error = new Error(message || "The food model could not run"); reject(error); stop(error); };
     worker.onmessage = ({ data }) => {
       if (data.type === "ready") resolve();

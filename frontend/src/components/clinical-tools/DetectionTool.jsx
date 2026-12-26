@@ -8,26 +8,23 @@ import { getModels, getDiseasePredictions } from '@/lib/diagnosis-api';
 import samples from '@/jsons/dummy-disease-detection-data.json';
 import units from '@/jsons/clinical-measurement-units.json';
 import { featuresOf, mapsOf, initialInputs, fieldError, readyToRun } from './model-utils.mjs';
+import { outcomeTone } from '@/lib/clinical-display';
 import { outputsOf, updateMeasurement, scoreText } from './detection-utils.mjs';
 import shared from './tools.module.css';
 import styles from './DetectionTool.module.css';
 
 const personal = ['Age', 'Gender', 'BMI'];
 const unitFor = name => units[name]?.unit || ({ Age: 'years', BMI: 'kg/m²' })[name] || 'Unit not supplied';
-const outcomeTone = label => ({ Negative: 'green', Healthy: 'green', Positive: 'red', Hepatitis: 'amber', Fibrosis: 'orange', Cirrhosis: 'red' })[label] || 'neutral';
 
 function OutcomeRings({ model, result }) {
-  const gradientId = useId().replaceAll(':', '');
   return <dl className={styles.outcomes} data-has-result={!!result?.prediction || undefined} style={{ gridTemplateColumns: `repeat(${outputsOf(model).length}, minmax(0, 1fr))`, maxWidth: `${outputsOf(model).length * 110}px` }}>{outputsOf(model).map(label => {
     const raw = result?.probabilities?.[label];
     const available = raw !== undefined && raw !== null && raw !== '' && Number.isFinite(Number(raw));
     const score = available ? Math.min(100, Math.max(0, Number(raw))) : null;
     return <div key={label} className={styles.outcome} data-tone={outcomeTone(label)} data-selected={result?.prediction === label || undefined}>
       <dt>{label}</dt><dd>{result?.prediction === label && <span className="sr-only">Predicted outcome: </span>}<svg viewBox="0 0 100 100" aria-hidden="true">
-        <defs><linearGradient id={`${gradientId}-${label}-track`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--outcome-track)"/><stop offset=".5" stopColor="var(--outcome-sheen)"/><stop offset="1" stopColor="var(--outcome-track)"/></linearGradient>
-        <linearGradient id={`${gradientId}-${label}-value`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--outcome-light)"/><stop offset=".5" stopColor="var(--outcome-color)"/><stop offset="1" stopColor="var(--outcome-color)"/></linearGradient></defs>
-        <circle className={styles.ringTrack} stroke={`url(#${gradientId}-${label}-track)`} cx="50" cy="50" r="40" pathLength="100" strokeDasharray="94 100" transform="rotate(-79.2 50 50)"/>
-        {score > 0 && <circle className={styles.ringValue} stroke={`url(#${gradientId}-${label}-value)`} cx="50" cy="50" r="40" pathLength="100" strokeDasharray={`${score * .94} 100`} style={{ "--dash": score * .94 }} transform="rotate(-79.2 50 50)"/>}
+        <circle className={styles.ringTrack} cx="50" cy="50" r="40" pathLength="100" strokeDasharray="94 100" transform="rotate(-79.2 50 50)"/>
+        {score > 0 && <circle className={styles.ringValue} cx="50" cy="50" r="40" pathLength="100" strokeDasharray={`${score * .94} 100`} style={{ "--dash": score * .94 }} transform="rotate(-79.2 50 50)"/>}
       </svg>{available && <span className={styles.ringScore}>{scoreText(raw)}</span>}{!available && <span className="sr-only">{result ? 'Score unavailable' : 'Awaiting prediction'}</span>}</dd>
     </div>;
   })}</dl>;
@@ -139,7 +136,7 @@ export default function DetectionTool({ renderHeader }) {
         <OutcomeRings model={model} result={result}/>
         {errors[model.id] && <p className={styles.rowError} role="alert">{errors[model.id]}</p>}
       </div>
-        <button type="button" id={`${panelId}-toggle`} data-clinical-initial-focus={index === 0 ? '' : undefined} className={styles.openModel} disabled={busy} aria-label={`Review ${model.name} inputs`} aria-expanded={selected} aria-controls={panelId} onClick={() => setActiveId(selected ? null : model.id)}><span>Review inputs</span><ChevronDown size={16} aria-hidden="true"/></button>
+        <button type="button" id={`${panelId}-toggle`} data-clinical-initial-focus={index === 0 ? '' : undefined} className={styles.openModel} disabled={busy} aria-label={`Review ${model.name} inputs`} aria-expanded={selected} aria-controls={panelId} onClick={() => setActiveId(selected ? null : model.id)}><span>Review inputs</span><ChevronDown size={18} aria-hidden="true"/></button>
       <form id={panelId} hidden={!selected} aria-labelledby={`${panelId}-toggle`} className={styles.inputPanel} onSubmit={event => { event.preventDefault(); run([model]); }}>
         <fieldset className={shared.fieldsGroup}><legend>Personal Context</legend><div className={styles.fields}>{featuresOf(model).filter(name => personal.includes(name)).map(name => field(model, name))}</div></fieldset>
         <fieldset className={shared.fieldsGroup}><legend>Measurements</legend><div className={styles.fields}>{featuresOf(model).filter(name => !personal.includes(name)).map(name => field(model, name))}</div></fieldset>
@@ -150,7 +147,7 @@ export default function DetectionTool({ renderHeader }) {
 
   const sampleAction = <button type="button" className={shared.headerSample} onClick={loadSample} disabled={busy}>Load sample data</button>;
   return <>{renderHeader?.(sampleAction)}<div className={shared.workflow} aria-busy={busy}>
-    <div className={`${shared.scrollBody} ${styles.body}`}>
+    <div className={shared.scrollBody}>
       {offline && <p className={shared.notice} role="status">Live model details are unavailable. Saved definitions are shown; predictions require the service. <button type="button" onClick={() => setRetry(n => n + 1)}>Retry</button></p>}
       {sampleError && <p className={shared.error} role="alert">{sampleError}</p>}
       <section className={styles.overview} aria-label="Detection models" ref={resultFocus} tabIndex={-1}>

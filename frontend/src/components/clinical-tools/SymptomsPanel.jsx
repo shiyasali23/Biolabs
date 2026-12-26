@@ -18,7 +18,7 @@ export default function SymptomsPanel({ id, names, maps, categories, values, sel
   const groups = useMemo(() => groupSymptoms(names, maps, categories), [names, maps, categories]);
   const option = name => <label className={styles.option} key={name}><input type="checkbox" disabled={busy} checked={Number(values[name]) === 1} onChange={event => onChange(name, event.target.checked ? 1 : 0)}/><span>{name}</span></label>;
   const group = ([label,items]) => <details className={styles.group} key={label}>
-          <summary data-clinical-initial-focus={label === groups[0]?.[0] ? '' : undefined}><span>{headingCase(label.replace(/ Symptoms$/,''))}</span><span className={styles.groupCount}>{items.filter(name => Number(values[name]) === 1).length || ''}</span><ChevronDown size={16} aria-hidden="true"/></summary>
+          <summary data-clinical-initial-focus={label === groups[0]?.[0] ? '' : undefined}><span>{headingCase(label.replace(/ Symptoms$/,''))}</span><span className={styles.groupCount}>{items.filter(name => Number(values[name]) === 1).length || ''}</span><ChevronDown size={18} aria-hidden="true"/></summary>
           <div className={styles.options}>{items.map(option)}</div>
         </details>;
   return <div className={styles.layout}>
@@ -30,7 +30,7 @@ export default function SymptomsPanel({ id, names, maps, categories, values, sel
     <aside className={styles.selection} aria-labelledby={`${id}-selection`}>
       <div className={styles.context}>{contextFields}</div>
       <div className={styles.selectionHeading}><h2 id={`${id}-selection`}>Selected <span>{selected.length}</span></h2>{selected.length > 0 && <button type="button" className={styles.clear} disabled={busy} onClick={onClear}>Clear</button>}</div>
-      {selected.length > 0 && <ul className={styles.selected}>{selected.map(name => <li key={name}><span>{name}</span><button type="button" disabled={busy} aria-label={`Remove ${name}`} onClick={() => onChange(name, 0)}><X size={14} aria-hidden="true"/></button></li>)}</ul>}
+      {selected.length > 0 && <ul className={styles.selected}>{selected.map(name => <li key={name}><span>{name}</span><button type="button" disabled={busy} aria-label={`Remove ${name}`} onClick={() => onChange(name, 0)}><X size={16} aria-hidden="true"/></button></li>)}</ul>}
     </aside>
   </div>;
 }

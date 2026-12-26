@@ -1,11 +1,12 @@
 "use client";
 import { headingCase } from "@/lib/heading-case";
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ArrowDownRight, Apple, Check, FolderHeart, Sparkles, Microscope, Minus, Play, Loader2, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ArrowDownRight, Apple, Check, FolderHeart, Sparkles, Microscope, Minus, ChevronDown } from "lucide-react";
 import { useUser } from "@/contexts/userContext";
 import BrandLogo from "@/components/BrandLogo";
+import { SignInPanel } from "@/components/WorkspaceEntry";
 import DiseaseDetectionModal from "@/components/DiseaseDetectionModal";
 import dynamic from "next/dynamic";
 import { getBiometricEntry } from "@/utils/analytics-utils";
@@ -29,13 +30,10 @@ const FOOD_GROUPS = [
 ];
 
 export default function Customer() {
-  const { isLogined, isSample, loadDummyUserData, userDataLoading, latestBiometrics, healthScore, biometricsEntries, foodsScore } = useUser();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const { isLogined, isSample, userDataLoading, latestBiometrics, healthScore, biometricsEntries, foodsScore } = useUser();
   const [entry, setEntry] = useState(null);
   const [expandedGroups, setExpandedGroups] = useState({});
   const [showAllFoods, setShowAllFoods] = useState(false);
-  const busy = useRef(false);
   // The context restores from storage right after hydration, so "loading" is true on the server and for the
   // first client frame. Only show the loading notice for loads that start after that restore (sample, sign-in);
   // otherwise it renders in the server HTML and vanishes at once, shifting everything below it.
@@ -61,21 +59,6 @@ export default function Customer() {
   })).filter(group => group.foods.length), [recommendedFoods]);
   const groups = [["high", "Above Range"], ["low", "Below Range"], ["normal", "Within Range"], ["unknown", "Without A Reference Range"]];
 
-  const startSample = useCallback(async (immediate = false) => {
-    if (busy.current) return;
-    busy.current = true;
-    setLoading(true); setError("");
-    try {
-      if (!immediate) await new Promise(resolve => setTimeout(resolve, 650));
-      if (!await loadDummyUserData()) throw new Error();
-    }
-    catch { setError("We couldn’t load the sample. Please try again."); }
-    finally { busy.current = false; setLoading(false); }
-  }, [loadDummyUserData]);
-  useEffect(() => {
-    if (userDataLoading || isLogined || isSample || busy.current) return;
-    if (new URLSearchParams(window.location.search).get("sample") === "1") startSample(true);
-  }, [isLogined, isSample, startSample, userDataLoading]);
   function openEntry(timestamp) {
     setEntry(getBiometricEntry(new Map((biometricsEntries || []).map(item => [item.created_at, item])), timestamp));
   }
@@ -83,21 +66,17 @@ export default function Customer() {
   return <div className={styles.page}>
     <header className={styles.header}>
       <BrandLogo className={styles.brand} priority />
-      <Link className={styles.account} href={isLogined ? "/profile" : "/sign-in?next=/customer"}>{isLogined ? "Your profile" : "Sign in"}<ArrowUpRight size={16}/></Link>
+      {ready && <Link className={styles.account} href={isLogined ? "/profile" : "/sign-in?next=/customer"}>{isLogined ? "Your profile" : "Sign in"}<ArrowUpRight size={16}/></Link>}
     </header>
     <main id="customer-content" className={styles.main}>
       {/* Guest and member views are separate subtrees: a cached session swaps one for the other right after
           hydration, and replacing nodes (rather than pushing the same nodes down) causes no layout shift. */}
       <Fragment key={ready ? "member" : "guest"}>
-      {!isLogined && !isSample && <section id="get-started" className={styles.welcome} aria-label="Get started">
-        <div><h2>{isSample ? "Sample Results" : "Explore With Sample Data"}</h2><p>{isSample ? "Demo data · not your medical records" : "No account needed."}</p></div>
-        <div className={styles.actions}>{!isSample && <button className={`${styles.primary} ${styles.sampleButton}`} disabled={loading || userDataLoading} aria-busy={loading} onClick={() => startSample()}><span className={styles.launchIcon} aria-hidden="true">{loading ? <Loader2 size={18}/> : <Play size={16} fill="currentColor"/>}</span><span>{loading ? "Loading sample…" : "Try sample data"}</span><ArrowRight size={18} aria-hidden="true"/></button>}<Link className={isSample ? styles.primary : styles.secondary} href="/sign-up?next=/customer">Create account<ArrowUpRight size={18}/></Link></div>
-        {error && <p role="alert">{error}</p>}
-      </section>}
+      {!ready && <div id="get-started"><SignInPanel next="/customer"/></div>}
       <div aria-live="polite">{restored && userDataLoading && <p className={styles.notice}>Loading your health information…</p>}</div>
       {ready && !userDataLoading && <div className={styles.loadedContent}>
         <section className={styles.score} aria-label="Health Score">
-          <div className={styles.sectionHeading}><Link className={`${styles.textLink} ${styles.iconLink}`} href="/profile?tab=measurements" aria-label={isSample ? "Measurements" : "Add results"}><ArrowUpRight size={18} aria-hidden="true"/></Link></div>
+          <div className={styles.sectionHeading}><h2>Health Score</h2><Link className={styles.textLink} href="/profile?tab=measurements" aria-label={isSample ? "Measurements" : "Add results"}><span className={styles.linkArrow}><ArrowUpRight size={18} aria-hidden="true"/></span></Link></div>
           <div className={styles.chart}><HealthScoreGraph clean healthScore={healthScore} handleBiometricEntry={openEntry}/></div>
         </section>
         <section id="disease-detection" className={styles.detection} aria-label="Disease predictions"><DiseaseDetectionModal isOpen embedded customerView /></section>
@@ -113,10 +92,10 @@ export default function Customer() {
             const collapsible = items.length > (faded ? 2 : limit);
             const StatusIcon = status === "high" ? ArrowUpRight : status === "low" ? ArrowDownRight : status === "normal" ? Check : Minus;
             return items.length > 0 && <section key={status} className={styles.group}>
-              <h3 className={styles.groupHeading} data-status={status}><span className={styles.groupIcon}><StatusIcon size={16} aria-hidden="true" /></span><span>{title}</span><span className={styles.groupRule} aria-hidden="true" /></h3>
+              <h3 className={styles.groupHeading} data-status={status}><span className={styles.groupIcon}><StatusIcon size={16} strokeWidth={2.25} aria-hidden="true" /></span><span>{title}</span></h3>
               <div className={`${collapsible && faded ? styles.resultReveal : ""} ${collapsible && faded && !open ? styles.resultRevealCollapsed : ""}`}>
                 <div id={`customer-results-${status}`} className={`${styles.cards} ${status === "normal" ? styles.normalCards : ""}`}>
-                  {items.map((item,index) => <article hidden={collapsible && !open && index >= limit} key={`${item.name}-${index}`} className={`${styles.result} ${styles[status]}`}><div className={styles.resultTop}><h4>{headingCase(item.name)}</h4>{status === "high" ? <ArrowUpRight size={20} aria-hidden="true"/> : status === "low" ? <ArrowDownRight size={20} aria-hidden="true"/> : null}</div><p className={styles.value}>{formatNumber(item.value)} <span>{item.unit}</span></p><p className={styles.range}>Reference: {status === "unknown" ? "unavailable" : `${formatNumber(item.healthy_min)}–${formatNumber(item.healthy_max)} ${item.unit || ""}`}</p><span className={styles.status}>{statusLabels[status]}</span></article>)}
+                  {items.map((item,index) => <article hidden={collapsible && !open && index >= limit} key={`${item.name}-${index}`} className={`${styles.result} ${styles[status]}`}><div className={styles.resultTop}><h4>{headingCase(item.name).split("/").map((part, i) => <Fragment key={i}>{i > 0 && <>/<wbr/></>}{part}</Fragment>)}</h4>{(status === "high" || status === "low") && <span className={styles.resultMark}><StatusIcon size={14} strokeWidth={2.25} aria-hidden="true"/></span>}</div><p className={styles.value}>{formatNumber(item.value)} <span>{item.unit}</span></p><p className={styles.range}>Reference: <span style={{ whiteSpace: "nowrap" }}>{status === "unknown" ? "unavailable" : <>{formatNumber(item.healthy_min)}–{formatNumber(item.healthy_max)} {item.unit}</>}</span></p><span className="sr-only">{statusLabels[status]}</span></article>)}
                 </div>
                 {collapsible && <div className={styles.disclosure}><button aria-expanded={open} aria-controls={`customer-results-${status}`} onClick={event => { if (open) event.currentTarget.closest("section").scrollIntoView({behavior:"smooth",block:"start"}); setExpandedGroups(current => ({ ...current, [status]: !open })); }}>{open ? "Show less" : `Show ${items.length - (faded ? 2 : limit)} more`}<ChevronDown size={18} aria-hidden="true" className={open ? styles.chevronUp : ""}/></button></div>}
               </div>
@@ -126,7 +105,7 @@ export default function Customer() {
         {recommendedFoods.length > 0 && <section id="food-recommendations" className={styles.foodRecommendations} aria-labelledby="food-recommendations-title">
           <div className={styles.foodHeading}>
             <h2 id="food-recommendations-title">Food Recommendations</h2>
-            <Link className={`${styles.textLink} ${styles.foodLink}`} href="/workspace/food"><span className={styles.foodLinkText}>Explore nutrition</span><ArrowUpRight size={16} aria-hidden="true"/></Link>
+            <Link className={styles.textLink} href="/workspace/food"><span className={styles.foodLinkText}>Explore nutrition</span><span className={styles.linkArrow}><ArrowUpRight size={18} aria-hidden="true"/></span></Link>
           </div>
           {!showAllFoods ? <div className={`${styles.foodReveal} ${styles.foodRevealCollapsed}`}>
           <ol id="customer-food-recommendations" className={styles.foodList}>

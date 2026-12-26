@@ -3,10 +3,10 @@
 .result { min-width: 0; }
 .result:focus { outline: none; } /* focus is moved here for screen readers only */
 
-.heading { padding: 0 0 clamp(18px,2.6vh,26px); border-bottom: 1px solid #e1e6dc; }
-.heading > p:first-child { margin: 0 0 6px; color: #56685b; font: 500 12px/1.4 var(--font-plex),sans-serif; }
-.heading h2 { max-width: 26ch; margin: 0; color: #10241b; font: 500 clamp(28px,min(4.2vh,2.8vw),40px)/1.1 var(--font-manrope),sans-serif; letter-spacing: -.03em; overflow-wrap: anywhere; }
-.heading .description { max-width: 72ch; margin: 10px 0 0; color: #3a4d40; font: 400 clamp(15px,min(1.9vh,1.2vw),17px)/1.55 var(--font-plex),sans-serif; }
+.heading { padding: 0 0 clamp(18px,2.6vh,26px); border-bottom: 1px solid var(--line); }
+.heading > p:first-child { margin: 0 0 6px; color: var(--ink-3); font-size: var(--t-ui); line-height: 1.4; }
+.heading h2 { max-width: 26ch; margin: 0; font: var(--w-title) clamp(30px,min(4.45vh,2.97vw),42px)/1.12 var(--font-title); letter-spacing: var(--title-spacing); overflow-wrap: anywhere; }
+.heading .description { max-width: 72ch; margin: 10px 0 0; color: var(--ink-2); font-size: var(--t-body); line-height: 1.55; }
 
 .layout { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 36px; align-items: start; padding-top: clamp(20px,3vh,30px); }
 .report { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr); grid-template-areas: "medications precautions diets" "reviewed reviewed reviewed"; gap: 0 28px; min-width: 0; }
@@ -15,37 +15,38 @@
 .reportSection[data-section="precautions"] { grid-area: precautions; }
 .reportSection[data-section="diets"] { grid-area: diets; }
 
-.result h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 clamp(12px,1.7vh,16px); color: #17372a; font: 600 clamp(15px,min(1.9vh,1.2vw),17px)/1.3 var(--font-manrope),sans-serif; letter-spacing: -.01em; }
-.result h3 small { color: #7a8a74; font: 500 12px/1 var(--font-plex),sans-serif; font-variant-numeric: tabular-nums; }
+.result h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 clamp(12px,1.7vh,16px); font: var(--w-strong) var(--t-body)/1.3 var(--font-title); letter-spacing: var(--title-spacing); }
+.result h3 small { color: var(--ink-3); font: 400 var(--t-ui)/1 var(--font-text); font-variant-numeric: tabular-nums; }
 .report ul { display: grid; gap: clamp(8px,min(1.2vh,.78vw),11px); margin: 0; padding: 0; list-style: none; }
 .reportSection[data-section="precautions"] ul { display: block; columns: 2; column-gap: 28px; }
-.reportSection[data-section="precautions"] li { break-inside: avoid; margin-bottom: clamp(8px,min(1.2vh,.78vw),11px); }
-.report li { position: relative; padding-left: 14px; color: #24382c; font: 400 clamp(14.5px,min(1.8vh,1.12vw),16px)/1.45 var(--font-plex),sans-serif; overflow-wrap: anywhere; }
-.report li::before { content: ""; position: absolute; top: .62em; left: 0; width: 4px; height: 4px; border-radius: 50%; background: #8a9c84; }
+/* The space under an item is padding, not margin: Safari carries a margin over to the top of the next column. */
+.reportSection[data-section="precautions"] li { break-inside: avoid; padding-bottom: clamp(8px,min(1.2vh,.78vw),11px); }
+.report li { position: relative; padding-left: 14px; font-size: var(--t-body); line-height: 1.45; overflow-wrap: anywhere; }
+.report li::before { content: ""; position: absolute; top: .62em; left: 0; width: 4px; height: 4px; border-radius: var(--r-pill); background: var(--teal); }
 
-.reviewed { grid-area: reviewed; margin-top: clamp(14px,2.2vh,22px); border-top: 1px solid #e1e6dc; }
-.reviewed summary,.allScores summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; color: #2b4a35; font: 500 14px/1.4 var(--font-plex),sans-serif; }
+.reviewed { grid-area: reviewed; margin-top: clamp(14px,2.2vh,22px); border-top: 1px solid var(--line); }
+.reviewed summary,.allScores summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--t-ui); font-weight: 500; line-height: 1.4; }
 .reviewed summary::-webkit-details-marker,.allScores summary::-webkit-details-marker { display: none; }
-.reviewed summary small { margin-left: 8px; color: #6a7964; font-size: 13px; font-weight: 400; }
-.reviewed summary svg,.allScores summary svg { flex-shrink: 0; transition: transform .3s cubic-bezier(.16,1,.3,1); }
+.reviewed summary small { margin-left: 8px; color: var(--ink-3); font-size: var(--t-ui); font-weight: 400; }
+.reviewed summary svg,.allScores summary svg { flex-shrink: 0; transition: transform var(--motion-base) var(--motion-ease); }
 .reviewed[open] summary svg,.allScores[open] summary svg { transform: rotate(180deg); }
 .reviewed ul { grid-template-columns: repeat(4,minmax(0,1fr)); padding: 4px 0 6px; }
 
-.scores { position: sticky; top: 0; min-width: 0; padding: 18px 20px 6px; background: #f4f6f0; border-radius: 12px; }
+.scores { position: sticky; top: 0; min-width: 0; padding: 20px 20px 8px; background: var(--aqua-2); border-radius: var(--r-m); }
 .scores h3 { margin-bottom: 6px; }
 .scores dl { margin: 0; }
-.score { padding: clamp(10px,min(1.4vh,.9vw),13px) 0; border-bottom: 1px solid #e3e8de; }
+.score { padding: clamp(10px,min(1.4vh,.9vw),13px) 0; border-bottom: 1px solid var(--line); }
 .score:last-child { border-bottom: 0; }
-.score dt { display: flex; justify-content: space-between; gap: 12px; color: #33473a; font: 500 clamp(14px,min(1.7vh,1.08vw),15.5px)/1.35 var(--font-plex),sans-serif; overflow-wrap: anywhere; }
+.score dt { display: flex; justify-content: space-between; gap: 12px; color: var(--ink-2); font-size: var(--t-ui); line-height: 1.4; overflow-wrap: anywhere; }
 .score dd { margin: 7px 0 0; }
-.track { display: block; height: 5px; overflow: hidden; background: #dfe5da; border-radius: 2px; }
-.track > span { display: block; height: 100%; background: #9aab95; border-radius: inherit; }
-.percent { flex-shrink: 0; color: #33473a; font: 500 clamp(14px,min(1.7vh,1.08vw),15.5px)/1.35 var(--font-plex),sans-serif; font-variant-numeric: tabular-nums; }
-.score[data-predicted] dt,.score[data-predicted] .percent { color: #10241b; font-weight: 600; }
-.score[data-predicted] .track > span { background: #203c30; }
-.allScores { border-top: 1px solid #dce3d5; }
+.track { display: block; height: 5px; overflow: hidden; background: var(--paper-2); border-radius: var(--r-pill); }
+.track > span { display: block; height: 100%; background: var(--neutral-mark); border-radius: inherit; }
+.percent { flex-shrink: 0; font-size: var(--t-ui); line-height: 1.4; font-variant-numeric: tabular-nums; }
+.score[data-predicted] dt,.score[data-predicted] .percent { color: var(--ink); font-weight: var(--w-strong); }
+.score[data-predicted] .track > span { background: var(--teal); }
+.allScores { border-top: 1px solid var(--line); }
 .allScores dl { padding-bottom: 8px; }
-.unavailable { margin: 0 0 12px; font-size: 13px; color: #5d6c58; }
+.unavailable { margin: 0 0 12px; font-size: var(--t-ui); color: var(--ink-2); }
 
 @media (prefers-reduced-motion: reduce) { .reviewed summary svg,.allScores summary svg { transition: none; } }
 
@@ -61,27 +62,23 @@
   .layout { grid-template-columns: 1fr; gap: 20px; }
   .scores { position: static; order: -1; }
   .scores > dl,.allScores dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 28px; }
-  .score:last-child { border-bottom: 1px solid #e3e8de; }
+  .score:last-child { border-bottom: 1px solid var(--line); }
   .report { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-areas: "medications diets" "precautions precautions" "reviewed reviewed"; gap: 0 28px; }
   .reportSection[data-section="diets"] { margin-top: 0; }
   .reportSection[data-section="precautions"] { margin-top: 22px; }
 }
 @media (max-width: 600px) {
   .heading { padding-bottom: 16px; }
-  .heading h2 { font-size: 26px; }
-  .heading .description { font-size: 14px; }
+  .heading h2 { font-size: var(--t-h2); }
   .layout { gap: 20px; padding-top: 18px; }
   .report { grid-template-columns: 1fr; grid-template-areas: "medications" "precautions" "diets" "reviewed"; gap: 22px; }
   .reportSection[data-section="diets"],.reportSection[data-section="precautions"] { margin-top: 0; }
   .scores > dl,.allScores dl { display: block; }
   .score:last-child { border-bottom: 0; }
-  .report ul { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 16px; }
-  .reportSection[data-section="precautions"] ul { column-gap: 16px; }
-  .reportSection[data-section="precautions"] li { margin-bottom: 8px; }
-  .report li { font-size: 14px; }
+  .report ul,.reportSection[data-section="precautions"] ul { display: block; columns: 2; column-gap: 16px; margin-bottom: -8px; }
+  .report li,.reportSection[data-section="precautions"] li { padding-bottom: 8px; break-inside: avoid; font-size: var(--t-ui); }
   .reviewed { margin-top: 0; }
-  .reviewed ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .scores { padding: 14px 14px 4px; }
+  .scores { padding: 16px 16px 6px; }
 }
 
 /* Result arrival: the three regions settle in, then the score bars draw from zero (data, not decoration). */

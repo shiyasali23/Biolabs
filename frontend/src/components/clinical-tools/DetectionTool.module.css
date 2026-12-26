@@ -1,107 +1,73 @@
-.body { padding: 0; }
-.overview { outline-offset: -3px; }
-.modelRow { display: grid; grid-template-columns: minmax(180px,.8fr) minmax(0,2fr) auto; align-items: center; gap: 16px 32px; padding: 24px 28px; background: #fff; border-top: 1px solid #d9e2d2; }
-.overview > .modelRow:first-of-type { border-top: 0; }
+.overview { outline: none; }
+.modelRow { display: grid; grid-template-columns: minmax(180px,.8fr) minmax(0,2fr) auto; align-items: center; gap: 20px 32px; padding: 28px; }
+.modelRow + .modelRow { border-top: 1px solid var(--line); }
 .modelIdentity { grid-column: 1; grid-row: 1; min-width: 0; }
-.modelIdentity h2 { margin: 0; color: #10241b; font: 500 24px/1.15 var(--font-manrope),sans-serif; letter-spacing: -.035em; }
-.openModel { grid-column: 3; grid-row: 1; justify-self: end; align-self: center; display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 42px; padding: 9px 14px; border: 1px solid #b6c8ac; border-radius: 24px; color: #294b23; background: #edf3e7; font: 500 12px/1.4 var(--font-plex),sans-serif; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease,border-color 160ms ease; }
-.openModel:hover:not(:disabled) { border-color: #719367; background: #e2edd9; }
-.openModel svg { flex-shrink: 0; width: 14px; height: 14px; }
-.openModel:active:not(:disabled) { background: #d7e5cb; }
-.openModel:disabled { opacity: .6; cursor: wait; }
-.openModel[aria-expanded=true] { border-color: #719367; background: #ddebd4; }
-.openModel[aria-expanded=true] svg { transform: rotate(180deg); }
+.modelIdentity h2 { margin: 0; font: var(--w-title) var(--t-h4)/1.25 var(--font-title); letter-spacing: var(--title-spacing); }
+.openModel { display: inline-flex; min-height: 44px; grid-column: 3; grid-row: 1; align-items: center; justify-content: center; justify-self: end; gap: 10px; padding: 0 16px 0 18px; border-radius: var(--r-pill); background: var(--paper-2); font-size: var(--t-ui); font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color var(--motion-fast) ease; }
+.openModel:hover:not(:disabled) { background: var(--line-2); }
+.openModel:disabled { color: var(--ink-3); cursor: wait; }
+.openModel svg { flex-shrink: 0; transition: rotate var(--motion-base) var(--motion-ease); }
+.openModel[aria-expanded=true] svg { rotate: 180deg; }
 .modelOutputs { grid-column: 2; grid-row: 1; min-width: 0; }
 /* Plain-language verdict next to the model name, in the outcome's colour. */
-.verdict { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 0; }
-.verdict strong { color: var(--verdict,#33473a); font: 600 17px/1.2 var(--font-manrope),sans-serif; letter-spacing: -.015em; }
-.verdict span { color: #46584c; font: 500 14px/1.2 var(--font-plex),sans-serif; font-variant-numeric: tabular-nums; }
-.verdict[data-tone="green"] { --verdict: #138653; }
-.verdict[data-tone="amber"] { --verdict: #9a6412; }
-.verdict[data-tone="orange"] { --verdict: #b54a1d; }
-.verdict[data-tone="red"] { --verdict: #b3364f; }
-.pending { margin: 8px 0 0; color: #6a7964; font: 400 14px/1.3 var(--font-plex),sans-serif; }
-.rowError { margin: 12px 0 0; color: #913e30; font-size: 13px; line-height: 1.55; }
-.inputPanel { grid-column: 1/-1; grid-row: 2; min-width: 0; padding-top: 4px; border-top: 1px solid #cedbc5; }
+.verdict,.pending { margin: 4px 0 0; font-size: var(--t-ui); line-height: 1.5; }
+.verdict { display: flex; align-items: baseline; gap: 8px; }
+.verdict strong { color: var(--tone); font-size: var(--t-body); font-weight: var(--w-strong); }
+.verdict span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.verdict[data-tone="good"] { --tone: var(--good); }
+.verdict[data-tone="warn"] { --tone: var(--warn); }
+.verdict[data-tone="bad"] { --tone: var(--bad); }
+.pending { color: var(--ink-3); }
+.rowError { margin: 12px 0 0; color: var(--bad); font-size: var(--t-ui); line-height: 1.5; }
+.inputPanel { grid-column: 1/-1; grid-row: 2; min-width: 0; padding-top: 8px; }
 .inputPanel[hidden] { display: none; }
-.inputPanel fieldset { margin-top: 16px; }
-.inputPanel legend { color: #405737; font-size: 14px; }
+.inputPanel fieldset:first-child { margin-top: 0; }
+.inputPanel legend { font-size: var(--t-body); }
 .inputActions { display: flex; justify-content: flex-end; margin-top: 20px; }
-.inputActions button { min-height: 44px; font-size: 12px; border-radius: 24px; }
-.fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; align-items: end; }
-.fields input { padding-right: 4px; }
-.footer { gap: 18px; }
+.fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; align-items: end; }
 .footer > div { min-width: 0; }
-.footer button { min-width: 126px; }
-.footer p { color: #46584c; font-size: 12.5px; }
 
-/* Colored glass edges remain visible even before a prediction is available. */
+/* One flat ring per outcome. The returned outcome is the only one in full colour. */
 .outcomes { display: grid; gap: 16px; margin: 0; }
-.outcome { --outcome-color: #596d68; --outcome-track: color-mix(in srgb,var(--outcome-color) 35%,white); --outcome-sheen: color-mix(in srgb,var(--outcome-color) 16%,white); --outcome-light: color-mix(in srgb,var(--outcome-color) 68%,white); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.outcome[data-tone="green"] { --outcome-color: #176a47; }
-.outcome[data-tone="amber"] { --outcome-color: #94640f; }
-.outcome[data-tone="orange"] { --outcome-color: #ad5326; }
-.outcome[data-tone="red"] { --outcome-color: #b03c50; }
-.outcome dt { order: 2; color: var(--outcome-color); font: 500 13px/1.4 var(--font-plex),sans-serif; }
-.outcome dd { position: relative; width: 100%; max-width: 96px; aspect-ratio: 1; margin: 0; display: grid; place-items: center; }
-.outcome dd::before { content: ''; position: absolute; inset: 8%; border-radius: 50%; background: linear-gradient(145deg,#fff 15%,color-mix(in srgb,var(--outcome-color) 8%,white) 90%); border: 1px solid #fff; }
+.outcome { --tone: var(--neutral-mark); display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 8px; }
+.outcome[data-tone="good"] { --tone: var(--good-mark); }
+.outcome[data-tone="warn"] { --tone: var(--warn-mark); }
+.outcome[data-tone="bad"] { --tone: var(--bad-mark); }
+.outcome dt { order: 2; color: var(--ink-2); font-size: var(--t-ui); line-height: 1.4; }
+.outcome dd { position: relative; display: grid; width: 100%; max-width: 88px; aspect-ratio: 1; margin: 0; place-items: center; }
 .outcome svg { position: absolute; width: 100%; height: 100%; overflow: visible; }
-.ringTrack,.ringValue { fill: none; stroke-width: 8; stroke-linecap: round; }
-.ringScore { position: relative; color: #142d20; font: 600 17px/1 var(--font-manrope),sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-/* Emphasize the returned class while keeping every score legible. */
-.outcomes[data-has-result] .outcome:not([data-selected]) {
-  --outcome-track: color-mix(in srgb,var(--outcome-color) 20%,white);
-  --outcome-sheen: color-mix(in srgb,var(--outcome-color) 8%,white);
-}
-.outcomes[data-has-result] .outcome:not([data-selected]) svg { opacity: .6; filter: saturate(.6); }
-.outcomes[data-has-result] .outcome:not([data-selected]) dd::before { background: #fff; }
-.outcomes[data-has-result] .outcome:not([data-selected]) .ringScore { color: #33473a; font-weight: 500; }
-.outcomes[data-has-result] .outcome:not([data-selected]) dt { color: #46584c; }
-.outcome[data-selected][data-tone="green"] { --outcome-color: #138653; }
-.outcome[data-selected][data-tone="amber"] { --outcome-color: #b57808; }
-.outcome[data-selected][data-tone="orange"] { --outcome-color: #c45524; }
-.outcome[data-selected][data-tone="red"] { --outcome-color: #cb3657; }
-.outcome[data-selected] .ringValue { stroke-width: 10; }
-.outcome[data-selected] .ringScore { color: var(--outcome-color); font-weight: 700; }
-.outcome[data-selected] dt { font-weight: 600; }
+.ringTrack,.ringValue { fill: none; stroke-width: 7; stroke-linecap: round; }
+.ringTrack { stroke: var(--paper-2); }
+.ringValue { stroke: color-mix(in srgb,var(--tone) 42%,var(--white)); }
+.ringScore { position: relative; font: 500 var(--t-body)/1 var(--font-title); letter-spacing: var(--title-spacing); font-variant-numeric: tabular-nums; }
+.outcome[data-selected] .ringValue { stroke: var(--tone); }
+.outcome[data-selected] .ringScore { font-weight: var(--w-strong); }
+.outcome[data-selected] dt { color: var(--ink); font-weight: var(--w-strong); }
 
 @media (max-width: 850px) {
-  .modelRow { grid-template-columns: minmax(0,1fr) auto; gap: 18px 24px; padding: 22px 24px; }
-  .modelIdentity { grid-column: 1/-1; }
-  .modelOutputs { grid-column: 1; grid-row: 2; }
-  .openModel { grid-column: 2; grid-row: 2; }
+  .modelRow { grid-template-columns: minmax(0,1fr) auto; padding: 24px; }
+  .modelIdentity { grid-column: 1; grid-row: 1; }
+  .openModel { grid-column: 2; grid-row: 1; }
+  .modelOutputs { grid-column: 1/-1; grid-row: 2; }
   .inputPanel { grid-row: 3; }
-  .modelIdentity h2 { font-size: 23px; }
   .fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .outcomes { gap: 12px; }
-  .ringScore { font-size: 15px; }
 }
 @media (max-width: 600px) {
-  .modelRow { grid-template-columns: minmax(0,1fr) auto; gap: 16px; padding: 18px; }
-  .modelIdentity h2 { font-size: 22px; }
-  .openModel { grid-row: 3; min-height: 44px; font-size: 11px; padding-inline: 12px; gap: 8px; }
-  .modelOutputs { grid-column: 1/-1; }
-  .inputPanel { grid-row: 4; }
+  .modelRow { gap: 16px 12px; padding: 18px 16px 20px; }
+  .openModel { gap: 8px; padding: 0 12px 0 14px; }
   .outcomes { gap: 10px; }
   .outcome { gap: 6px; }
-  .outcome dd { max-width: 80px; }
-  .outcome dt { font-size: 11px; }
-  .ringScore { font-size: 14px; }
-  .fields { grid-template-columns: 1fr; gap: 14px; }
-  .inputActions button { width: auto; }
-  .fields label > span:first-child { min-height: 0; }
-  .footer { flex-direction: row; align-items: center; gap: 14px; }
-  .footer button { width: auto; min-width: 108px; padding-inline: 16px; font-size: 12px; }
+  .outcome dd { max-width: 72px; }
+  .ringScore { font-size: var(--t-ui); }
+  .fields { grid-template-columns: 1fr; }
+  .footer button { min-width: 116px; }
 }
 @media (max-width: 360px) {
-  .modelIdentity h2 { font-size: 20px; }
-  .outcomes { gap: 8px; }
-  .ringScore { font-size: 12px; }
-  .outcome dt { font-size: 10px; }
-  .footer { gap: 10px; }
-  .footer button { min-width: 94px; padding-inline: 12px; }
+  .verdict { flex-wrap: wrap; }
+  .outcomes { gap: 6px; }
+  .ringScore,.outcome dt { font-size: var(--t-caption); }
 }
-@media (prefers-reduced-motion: reduce) { .openModel { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .openModel,.openModel svg { transition: none; } }
 
 /* Result arrival: each ring draws from zero to its probability; the plain-language verdict fades in with it. */
 @keyframes ringDraw { from { stroke-dashoffset: var(--dash); } }

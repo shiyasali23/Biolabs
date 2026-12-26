@@ -2,9 +2,7 @@
 import { formatNumber } from "@/lib/clinical-display";
 import styles from "./nutrition.module.css";
 
-const nutrientColors = ["#28765b", "#6b70a6", "#bb8841", "#508a99", "#977295"];
-
-export default function NutritionBars({ rows, unit = "", onSelect, label = "Amount" }) {
+export default function NutritionBars({ rows, unit = "", onSelect, label = "Amount", score = true }) {
   const minimum = Math.min(0, ...rows.map(row => row.value));
   const maximum = Math.max(0, ...rows.map(row => row.value));
   const range = maximum - minimum || 1;
@@ -13,7 +11,8 @@ export default function NutritionBars({ rows, unit = "", onSelect, label = "Amou
 
   return <div className={`${styles.comparison} ${compact ? styles.compactComparison : ""} ${onSelect && rows.length > 6 ? styles.rankColumns : ""}`} aria-label={label}>
     {rows.map((row, index) => {
-      const color = onSelect ? row.value < 0 ? "#bb8841" : "#28765b" : nutrientColors[index % nutrientColors.length];
+      // Colour means good or bad for you; a plain amount stays black.
+      const color = score ? `var(--${row.value < 0 ? "warn" : "good"}-mark)` : "var(--teal)";
       const amount = `${formatNumber(row.value)}${unit ? ` ${unit}` : ""}`;
       const content = <>
         <span className={styles.measureHeading}><span className={styles.measureName}>{row.name}</span><span className={styles.measureValue}>{formatNumber(row.value)}{unit && <span className={styles.measureUnit}> {unit}</span>}</span></span>

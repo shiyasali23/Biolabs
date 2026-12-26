@@ -37,12 +37,12 @@ async function readModel(url, cacheName) {
   return blob.arrayBuffer();
 }
 
-async function init({ url, cacheName, classCount, backend: wanted }) {
+async function init({ url, cacheName, classCount, backend: wanted, oneThread }) {
   classes = classCount;
   const model = await readModel(url, cacheName);
   post({ type: "progress", value: 1 });
   ort.env.wasm.wasmPaths = ORT_BASE;
-  ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+  ort.env.wasm.numThreads = self.crossOriginIsolated && !oneThread ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
   const create = executionProvider => ort.InferenceSession.create(model, { executionProviders: [executionProvider], graphOptimizationLevel: "all" });
   if (self.navigator.gpu && !APPLE_WEBKIT && wanted !== "wasm") {
     try { session = await create("webgpu"); backend = "webgpu"; } catch { session = null; }
@@ -54,7 +54,7 @@ async function init({ url, cacheName, classCount, backend: wanted }) {
   input = new Float32Array(3 * SIZE * SIZE);
   // One warm up pass so the first real frame is not slow.
   await session.run({ images: new ort.Tensor("float32", input, [1, 3, SIZE, SIZE]) });
-  post({ type: "ready", backend });
+  post({ type: "ready", backend, threads: backend === "wasm" ? ort.env.wasm.numThreads : 0 });
 }
 
 const iou = (a, b) => {

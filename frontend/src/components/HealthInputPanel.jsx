@@ -94,34 +94,34 @@ export default function HealthInputPanel({
   const canSubmit = Boolean(currentText?.trim() || currentContents.length) && !fileLoading && !isSubmitting && (isIntelligence || (isLogined && !isSample));
 
   return (
-    <section className={`overflow-hidden rounded-xl border bg-white ${isIntelligence ? "assistant-composer" : "record-composer"}`} aria-label={isIntelligence ? "Ask clinical intelligence" : "Create a medical record"}>
+    <section className={isIntelligence ? "assistant-composer" : "record-composer"} aria-label={isIntelligence ? "Ask clinical intelligence" : "Create a medical record"}>
       <label htmlFor={`${inputId}-text`} className="sr-only">{isIntelligence ? "Clinical intelligence question" : "Medical record notes"}</label>
       <textarea
         id={`${inputId}-text`}
-        className={`w-full resize-none border-0 bg-white px-5 py-4 text-base leading-6 text-[var(--biolabs-ink)] outline-none placeholder:text-[var(--biolabs-slate)] focus:ring-0 ${isIntelligence ? "min-h-28" : "min-h-44"}`}
+        className={`w-full resize-none border-0 px-5 py-4 text-base leading-6 outline-none placeholder:text-[var(--ink-3)] ${isIntelligence ? "min-h-28" : "min-h-44"}`}
         placeholder={isIntelligence ? "Ask a health question or attach a clinical document…" : "Add notes, observations, or details from a medical report…"}
         onChange={handleTextChange}
         value={currentText || ""}
       />
 
       {currentContents.length > 0 && (
-        <div className="flex flex-wrap gap-2 border-t bg-[var(--biolabs-mist)] px-4 py-3" aria-label="Attached document extracts">
+        <div className="flex flex-wrap gap-2 px-3 pb-1" aria-label="Attached document extracts">
           {currentContents.map((content, index) => (
-            <div key={`${content.slice(0, 20)}-${index}`} className="flex min-w-0 max-w-full items-center gap-2 rounded-md border bg-white p-2">
+            <div key={`${content.slice(0, 20)}-${index}`} className="flex min-w-0 max-w-full items-center gap-2 rounded-[var(--r-s)] bg-white py-1 pl-2">
               {uploadedFiles[index] && fileUrls[index] ? (
-                <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded"><Image src={fileUrls[index].url} alt="" fill sizes="32px" className="object-cover" /></span>
+                <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full"><Image src={fileUrls[index].url} alt="" fill sizes="32px" className="object-cover" /></span>
               ) : (
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded bg-[var(--biolabs-aqua)] text-[var(--biolabs-teal)]"><FileImage aria-hidden="true" size={15} /></span>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--aqua)] text-[var(--teal)]"><FileImage aria-hidden="true" size={16} /></span>
               )}
-              <span className="max-w-48 truncate text-xs text-[var(--biolabs-slate)]">Document {index + 1}: {content}</span>
-              <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded text-[var(--biolabs-slate)] transition hover:bg-[var(--biolabs-danger-bg)] hover:text-[var(--biolabs-danger)]" aria-label={`Remove document ${index + 1}`} onClick={() => handleRemoveFile(index)}><X aria-hidden="true" size={14} /></button>
+              <span className="max-w-48 truncate text-xs text-[var(--ink-2)]">Document {index + 1}: {content}</span>
+              <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors hover:text-[var(--bad)]" aria-label={`Remove document ${index + 1}`} onClick={() => handleRemoveFile(index)}><X aria-hidden="true" size={16} /></button>
             </div>
           ))}
         </div>
       )}
 
-      {isBiometricsSelected && <p className="px-4 py-2 bio-caption bg-[var(--biolabs-aqua)]">{latestBiometrics?.length} {isSample ? "sample " : ""}measurements included with this question.</p>}
-      <div className="composer-actions flex flex-col justify-between gap-3 border-t px-4 py-3 sm:flex-row sm:items-center">
+      {isBiometricsSelected && <p className="bio-caption px-5 pb-1">{latestBiometrics?.length} {isSample ? "sample " : ""}measurements included with this question.</p>}
+      <div className="composer-actions flex flex-col justify-between gap-2 p-3 sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor={`${inputId}-file`} className={`bio-button-secondary cursor-pointer ${currentContents.length >= 2 || fileLoading ? "pointer-events-none opacity-50" : ""}`}>
             {fileLoading ? <Loader2 aria-hidden="true" className="animate-spin" size={16} /> : <FileImage aria-hidden="true" size={16} />}
@@ -129,7 +129,7 @@ export default function HealthInputPanel({
           </label>
           <input id={`${inputId}-file`} type="file" accept="image/jpeg,image/png" multiple className="sr-only" onChange={handleFileChange} disabled={currentContents.length >= 2 || fileLoading} />
           {isIntelligence && (isLogined || isSample) && latestBiometrics?.length > 0 && (
-            <button type="button" className={isBiometricsSelected ? "bio-button-secondary !border-[var(--biolabs-teal)] !bg-[var(--biolabs-aqua)] !text-[var(--biolabs-teal)]" : "bio-button-secondary"} aria-pressed={isBiometricsSelected} onClick={() => setIsBiometricsSelected((selected) => !selected)}><FlaskConical aria-hidden="true" size={16} />Use biometrics</button>
+            <button type="button" className={isBiometricsSelected ? "bio-button-secondary !bg-[var(--teal)] !text-white" : "bio-button-secondary"} aria-pressed={isBiometricsSelected} onClick={() => setIsBiometricsSelected((selected) => !selected)}><FlaskConical aria-hidden="true" size={16} />Use biometrics</button>
           )}
           {!isIntelligence && setIntelligenceOpen && (
             <button type="button" className="bio-button-secondary" onClick={() => setIntelligenceOpen(true)}><BrainCircuit aria-hidden="true" size={16} />Ask Intelligence</button>

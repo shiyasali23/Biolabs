@@ -1,29 +1,25 @@
-.section { margin-top:24px; padding:28px; border-radius:16px; background:#f7f9f8; scroll-margin-top:24px; }
-.heading { margin-bottom:24px; }
-.heading h2 { font-size:24px; font-weight:500; line-height:1.25; letter-spacing:-.025em; }
-.heading p { margin-top:6px; color:#536078; font-size:14px; line-height:1.5; }
-.grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:16px; align-items:stretch; }
-.camera,.results,.detail { min-width:0; padding:20px; border-radius:14px; background:#fff; }
-.camera { height:360px; padding:16px; }
+.section { --field:var(--white); margin-top:16px; padding:28px; border-radius:var(--r-l); background:var(--paper); scroll-margin-top:16px; }
+.heading { margin-bottom:20px; }
+.heading h2 { font-size:var(--t-h3); font-weight:var(--w-title); line-height:1.25; letter-spacing:var(--title-spacing); }
+.heading p { margin-top:4px; color:var(--ink-2); font-size:var(--t-ui); line-height:1.5; }
+.grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:12px; align-items:stretch; }
 .single { grid-template-columns:1fr; }
-.single .camera { height:300px; }
+.camera,.results,.detail { min-width:0; }
+.camera { height:320px; }
+.single .camera { height:270px; }
+.camera > div { min-height:0; } /* the live camera view fills the box instead of spilling past it */
+.results,.detail { padding:20px; border-radius:var(--r-m); background:var(--white); }
 .results { display:flex; flex-direction:column; }
-.error { margin-bottom:12px; color:#b33348; font-size:13px; line-height:1.5; }
-.detail { margin-top:16px; padding:24px; }
+.error { color:var(--bad); font-size:var(--t-ui); line-height:1.5; }
+.detail { margin-top:12px; padding:24px; }
 @media(max-width:860px) { .grid { grid-template-columns:1fr; } }
-@media(max-width:700px) { .section { margin-top:20px; padding:22px; } .heading { margin-bottom:20px; } .camera { height:300px; } .detail { padding:20px; } }
-@media(max-width:420px) { .section { padding:18px; } .camera,.results { padding:14px; } .camera { height:280px; } .detail { padding:16px; } }
-/* The live camera view fills the box instead of spilling past it (its own 288px minimum exceeded small boxes). */
-.camera > div { min-height:0; }
 /* Phones: heading and the whole camera, including its buttons, fit one screen; the box grows on taller screens. */
 @media(max-width:700px) {
-  .section { margin-top:12px; padding:14px; scroll-margin-top:8px; }
-  .heading { margin-bottom:10px; }
-  .heading h2 { font-size:20px; }
+  .section { margin-top:12px; padding:16px; border-radius:var(--r-m); scroll-margin-top:8px; }
+  .heading { margin-bottom:12px; }
   .heading p { margin-top:2px; }
   .grid { gap:10px; }
-  .camera,.results,.detail { padding:12px; }
-  .camera,.single .camera { height:280px; height:clamp(240px,calc(100svh - 150px),320px); }
-  .results,.detail { scroll-margin-top:8px; }
+  .results,.detail { padding:14px; border-radius:var(--r-s); scroll-margin-top:8px; }
+  .camera,.single .camera { height:clamp(230px,calc(100svh - 170px),300px); }
   .detail { margin-top:10px; }
 }
